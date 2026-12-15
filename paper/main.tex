@@ -1,0 +1,730 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\Per}{\operatorname{Per}}
+
+\title{Complete Negative Resolution of the Busemann-Petty Problem for Surface Area in All Dimensions $n \ge 3$}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Busemann-Petty problem for surface area asks whether, for origin-symmetric convex bodies $K_1, K_2 \subset \R^n$ ($n \ge 3$), the central section boundary inequalities $\Vol_{n-2}((\partial K_1) \cap u^\perp) \le \Vol_{n-2}((\partial K_2) \cap u^\perp)$ for all $u \in S^{n-1}$ imply $\Vol_{n-1}(\partial K_1) \le \Vol_{n-1}(\partial K_2)$. K\"onig and Koldobsky (Adv.\ Math.\ 346, 2019) proved that the answer is negative for $n \ge 14$ by comparing the unit cube to a Euclidean ball, leaving all low dimensions $3 \le n \le 13$ open. We prove that the answer is negative in every dimension $n \ge 3$, using real-analytic strictly convex origin-symmetric bodies of revolution with strictly positive Gaussian curvature everywhere. Thus, in sharp contrast to the classical volume Busemann-Petty problem (affirmative for $n \le 4$ and negative for $n \ge 5$), no affirmative dimension $n \ge 3$ exists for surface area.
+
+Our proof establishes three complementary structural theorems: (i) for right circular cylinders versus Euclidean balls, the exact threshold dimension is $n = 6$, with a negative answer for every $n \ge 6$ (proved by a uniform elementary analytic argument with a degree-4 Bernstein positivity certificate and a telescoping Gamma-ratio bound for all $n \ge 100$, combined with zero-float FLINT-Arb interval certification for $6 \le n \le 99$) and a rigorous impossibility proof for all cylinder heights $h > 0$ when $n \in \{3, 4, 5\}$; (ii) in dimensions $n = 4$ and $n = 5$, explicit right circular cylinders versus scaled oblate ellipsoids strictly violate the surface-area Busemann-Petty inequality; and (iii) in dimension $n = 3$, an explicit real-analytic strictly convex radial-gauge pair $(K_1, K_2)$ breaks the inequality by exploiting the decoupling between ambient mean curvature and planar section perimeter. An elementary four-line real-analytic approximation via $L^{2p}$-cylinders and Cauchy's surface area monotonicity upgrades all counterexamples in dimensions $n \ge 4$ to strictly convex real-analytic bodies of revolution. All algebraic identities and Bernstein bounds are kernel-checked in Lean 4.36.0 (\texttt{Init}-only), and all finite-range interval certifications are verified with zero floating-point arithmetic via FLINT-Arb and cross-checked to 55 decimal digits in \texttt{mpmath}.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The classical Busemann-Petty problem \cite{BP1956} asked whether origin-symmetric convex bodies $K_1, K_2 \subset \R^n$ satisfying $\Vol_{n-1}(K_1 \cap u^\perp) \le \Vol_{n-1}(K_2 \cap u^\perp)$ for every $u \in S^{n-1}$ must satisfy $\Vol_n(K_1) \le \Vol_n(K_2)$. After four decades of landmark contributions \cite{LarmanRogers1975,Ball1988,Giannopoulos1990,Bourgain1991,Papadimitrakis1992,Gardner1994,Zhang1994,Koldobsky1998,Zhang1999,GKS1999}, the problem was completely resolved through its characterization in terms of intersection bodies: the answer is affirmative if and only if $n \le 4$, and negative for every $n \ge 5$.
+
+In \cite{KK2019}, K\"onig and Koldobsky introduced and studied the direct surface-area analogue of the Busemann-Petty problem (see also R.\ J.\ Gardner \cite{Gardner2006,GardnerUpdate3} alongside Problem 7.6, and Brazitikos and Liakopoulos \cite{BL2022} for isomorphic stability bounds):
+
+\medskip
+\noindent\textbf{Busemann-Petty Problem for Surface Area.}
+\emph{Let $n \ge 3$ and let $K_1, K_2 \subset \R^n$ be origin-symmetric convex bodies such that}
+\begin{equation}\label{eq:sbp-hyp}
+  \Vol_{n-2}\bigl((\partial K_1) \cap u^\perp\bigr) \le \Vol_{n-2}\bigl((\partial K_2) \cap u^\perp\bigr)
+  \qquad \text{for all } u \in S^{n-1}.
+\end{equation}
+\emph{Does it follow that}
+\begin{equation}\label{eq:sbp-concl}
+  \Vol_{n-1}(\partial K_1) \le \Vol_{n-1}(\partial K_2)\,?
+\end{equation}
+
+Note that in dimension $n = 2$, $(\partial K) \cap u^\perp$ consists of two antipodal points, so $\Vol_0((\partial K) \cap u^\perp) = 2$ identically for every origin-symmetric convex body $K \subset \R^2$; hence $n = 3$ is the lowest meaningful dimension, where \eqref{eq:sbp-hyp} compares the perimeters of central planar sections and \eqref{eq:sbp-concl} compares surface areas.
+
+By computing and bounding the maximal central section boundary area of the unit cube $[-1/2, 1/2]^n$ and comparing it with a Euclidean ball, K\"onig and Koldobsky \cite{KK2019} proved that the answer is negative for all $n \ge 14$, leaving the entire low-dimensional range $3 \le n \le 13$ open. In this paper we settle all remaining dimensions and resolve the problem completely.
+
+\begin{theorem}[Complete Negative Resolution in All Dimensions $n \ge 3$]\label{thm:main}
+For every integer $n \ge 3$, the Busemann-Petty problem for surface area has a negative answer. More precisely, for every $n \ge 3$, there exist origin-symmetric, real-analytic ($C^\omega$), strictly convex bodies of revolution $K_1, K_2 \subset \R^n$ with strictly positive Gaussian curvature at every boundary point such that
+\[
+  \Vol_{n-2}\bigl((\partial K_1) \cap u^\perp\bigr) < \Vol_{n-2}\bigl((\partial K_2) \cap u^\perp\bigr)
+  \quad \text{for all } u \in S^{n-1},
+\]
+while
+\[
+  \Vol_{n-1}(\partial K_1) > \Vol_{n-1}(\partial K_2).
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} reveals a striking geometric divergence between volume and surface area: whereas the classical volume Busemann-Petty problem transitions from affirmative to negative between $n = 4$ and $n = 5$, its surface-area counterpart fails in every dimension $n \ge 3$.
+
+Our proof proceeds through three explicit geometric constructions that also identify the exact dimensional thresholds of the simplest rotationally symmetric test families. Denote by $\omega_k = \pi^{k/2}/\Gamma(k/2 + 1)$ the $k$-dimensional volume of the Euclidean unit ball $B_2^k \subset \R^k$, and by $\sigma_{k-1} = k\omega_k$ the $(k-1)$-dimensional surface area of the unit sphere $S^{k-1}$. For $h > 0$, let
+\[
+  C_{n, h} := B_2^{n-1} \times [-h, h] \subset \R^n
+\]
+be the right circular cylinder of unit radius and half-height $h$, and for $0 < c \le 1$, let
+\[
+  E_{n, c} := \bigl\{(x', z) \in \R^{n-1} \times \R : |x'|^2 + z^2 / c^2 \le 1\bigr\}
+\]
+be the oblate ellipsoid of revolution with equatorial radius $1$ and polar semi-axis $c$.
+
+\begin{theorem}[Exact Sharp Cylinder-versus-Ball Threshold at $n = 6$]\label{thm:cyl-ball}
+For every integer $n \ge 6$, there exist an explicit half-height $h_n > 0$ and radius $r_n > 0$ such that the cylinder $K_1 = C_{n, h_n}$ and Euclidean ball $K_2 = r_n B_2^n$ strictly violate the surface-area Busemann-Petty inequality:
+\[
+  \max_{u \in S^{n-1}} \frac{\Vol_{n-2}\bigl((\partial C_{n, h_n}) \cap u^\perp\bigr)}{\sigma_{n-2}}
+  < r_n^{n-2}
+  \quad \text{and} \quad
+  \frac{\Vol_{n-1}(\partial C_{n, h_n})}{\sigma_{n-1}}
+  > r_n^{n-1}.
+\]
+In particular, for every $n \ge 100$ this holds with the explicit formula
+\[
+  h_n = \frac{\frac{48}{25}\sqrt{n} - 1}{n - 1}.
+\]
+Conversely, the threshold $n = 6$ is sharp for cylinder-versus-ball pairs: for every $n \in \{3, 4, 5\}$ and every $h > 0$,
+\[
+  \frac{\Vol_{n-1}(\partial C_{n, h})}{\sigma_{n-1}}
+  < \left(\max_{u \in S^{n-1}} \frac{\Vol_{n-2}\bigl((\partial C_{n, h}) \cap u^\perp\bigr)}{\sigma_{n-2}}\right)^{\frac{n-1}{n-2}},
+\]
+so no pair $(C_{n, h}, r B_2^n)$ can violate the surface-area Busemann-Petty inequality in dimensions $3, 4, 5$.
+\end{theorem}
+
+Theorem~\ref{thm:cyl-ball} lowers the K\"onig-Koldobsky threshold from $n = 14$ down to $n = 6$ while proving that Euclidean balls cannot serve as $K_2$ against cylinders in $n \in \{3, 4, 5\}$. Replacing the ball by an oblate ellipsoid breaks $n = 4$ and $n = 5$ immediately.
+
+\begin{theorem}[Explicit Counterexamples in $n = 4$ and $n = 5$]\label{thm:n45}
+Let $(n, h, c)$ be either $(4, 1/5, 2/5)$ or $(5, 1/10, 1/4)$. Then there exists a scaling factor $s_n > 0$ such that $K_1 = C_{n, h}$ and $K_2 = s_n E_{n, c}$ strictly violate the surface-area Busemann-Petty inequality. Specifically:
+\begin{align*}
+  n = 4:\quad s_4 \in (1.050279,\; 1.050322),\quad &
+    \frac{\Vol_3(\partial C_{4, 1/5}) / \Vol_3(\partial E_{4, 2/5})}
+         {\bigl(\max_{u \in S^3} \frac{\Vol_2((\partial C_{4, 1/5}) \cap u^\perp)}{\Vol_2((\partial E_{4, 2/5}) \cap u^\perp)}\bigr)^{3/2}}
+    > 1.000124, \\
+  n = 5:\quad s_5 \in (1.031307,\; 1.031326),\quad &
+    \frac{\Vol_4(\partial C_{5, 1/10}) / \Vol_4(\partial E_{5, 1/4})}
+         {\bigl(\max_{u \in S^4} \frac{\Vol_3((\partial C_{5, 1/10}) \cap u^\perp)}{\Vol_3((\partial E_{5, 1/4}) \cap u^\perp)}\bigr)^{4/3}}
+    > 1.000078.
+\end{align*}
+\end{theorem}
+The exact violation ratios to 55 digits are $1.00527833\ldots$ for $n = 4$ and $1.00277218\ldots$ for $n = 5$; the certified lower bounds above account for interval overestimation on the adaptive cover.
+
+In dimension $n = 3$, even cylinders against oblate ellipsoids fail to produce a counterexample, and a genuinely different mechanism is needed. As explained in Remark~\ref{rem:mean-curvature}, perturbing a smooth body $K_1$ with sharply concentrated meridian curvature near its equatorial rim decouples the first variation of surface area (weighted by ambient mean curvature) from the first variation of central section perimeters (weighted by planar section curvature). Implementing this mechanism yields a completely explicit real-analytic pair in $\R^3$.
+
+\begin{theorem}[Explicit Real-Analytic Counterexample in $n = 3$]\label{thm:n3}
+Define $G_1, G_2 : [0, 1] \to (0, \infty)$ by
+\begin{align}
+  G_1(u) &:= \bigl(3^8 u^4 + (1 - u)^4\bigr)^{1/8} + \frac{1}{10}\sqrt{1 + 8u}, \label{eq:G1-def}\\
+  G_2(u) &:= G_1(u) + \sum_{m=0}^4 c_m T_m(2u - 1), \label{eq:G2-def}
+\end{align}
+where $T_m(\cos\alpha) = \cos(m\alpha)$ is the $m$-th Chebyshev polynomial of the first kind and
+\begin{equation}\label{eq:n3-c-def}
+  (c_0, c_1, c_2, c_3, c_4) = \frac{1}{10^7}(-70602,\; -89150,\; -14896,\; 2082,\; -3112).
+\end{equation}
+Let $K_i := \{x = (x_1, x_2, x_3) \in \R^3 : |x|\,G_i(x_3^2 / |x|^2) \le 1\}$ for $i \in \{1, 2\}$. Then:
+\begin{enumerate}
+  \item $K_1$ and $K_2$ are origin-symmetric, real-analytic ($C^\omega$) bodies of revolution in $\R^3$ with strictly positive principal curvatures everywhere on $\partial K_1$ and $\partial K_2$ (with $g_i''(\phi) + g_i(\phi) > 0.033$ for $i = 1$ and $> 0.035$ for $i = 2$, where $g_i(\phi) = G_i(\cos^2\phi)$).
+  \item $\Area(\partial K_1) - \Area(\partial K_2) = 9.02395946075682\ldots \times 10^{-6} > 0$.
+  \item $\Per\bigl((\partial K_2) \cap u^\perp\bigr) - \Per\bigl((\partial K_1) \cap u^\perp\bigr) > 7.934 \times 10^{-8} > 0$ for every $u \in S^2$.
+\end{enumerate}
+\end{theorem}
+
+Finally, an elementary monotone real-analytic approximation upgrades Theorems~\ref{thm:cyl-ball} and~\ref{thm:n45} to real-analytic strictly convex bodies of revolution, completing Theorem~\ref{thm:main}.
+
+\begin{proposition}[Monotone Real-Analytic Smoothing for $n \ge 4$]\label{prop:smooth}
+Let $n \ge 4$ and $h > 0$. Suppose $K_2 \subset \R^n$ is a real-analytic strictly convex origin-symmetric body of revolution such that $(C_{n, h}, K_2)$ strictly violates the surface-area Busemann-Petty inequality, meaning $\Vol_{n-1}(\partial C_{n, h}) > \Vol_{n-1}(\partial K_2)$ and $\Vol_{n-2}((\partial C_{n, h}) \cap u^\perp) < \Vol_{n-2}((\partial K_2) \cap u^\perp)$ for all $u \in S^{n-1}$. For each integer $p \ge 1$, define the norm
+\[
+  F_p(x', z) := \bigl(|x'|^{2p} + (z/h)^{2p}\bigr)^{1/(2p)} + \frac{1}{p}\sqrt{|x'|^2 + (z/h)^2}
+  \qquad ((x', z) \in \R^{n-1} \times \R)
+\]
+and $\widetilde{K}_1^{(p)} := \{x \in \R^n : F_p(x) \le 1\}$. Then for every $p \ge 1$, $\widetilde{K}_1^{(p)}$ is an origin-symmetric real-analytic strictly convex body of revolution with strictly positive principal curvatures everywhere on $\partial \widetilde{K}_1^{(p)}$, and for all sufficiently large $p$ the pair $(\widetilde{K}_1^{(p)}, K_2)$ strictly violates the surface-area Busemann-Petty inequality.
+\end{proposition}
+
+\section{Integral Formulas for Bodies of Revolution}\label{sec:formulas}
+
+Throughout the paper, all bodies are bodies of revolution around the $e_n$-axis in $\R^n$ ($n \ge 3$). By $O(n-1)$-invariance, for any unit vector $u \in S^{n-1}$, the $(n-2)$-dimensional boundary area $\Vol_{n-2}((\partial K) \cap u^\perp)$ depends only on the angle $\theta \in [0, \pi/2]$ between $u$ and $e_n$. Taking $u_\theta = \sin\theta\,e_1 + \cos\theta\,e_n$, we equip $u_\theta^\perp$ with the orthonormal basis
+\[
+  w_1 = \cos\theta\,e_1 - \sin\theta\,e_n, \qquad w_j = e_j \quad (j = 2, \dots, n-1),
+\]
+so a point $x \in u_\theta^\perp$ has coordinates $(y_1, y') \in \R \times \R^{n-2}$ with
+\begin{equation}\label{eq:section-coords}
+  x_1 = y_1\cos\theta, \qquad (x_2, \dots, x_{n-1}) = y', \qquad x_n = -y_1\sin\theta.
+\end{equation}
+
+\begin{proposition}[Cylinder Surface Area and Central Section Area]\label{prop:cyl-formulas}
+For $n \ge 3$ and $h > 0$, the cylinder $C_{n, h} = B_2^{n-1} \times [-h, h]$ has total surface area
+\begin{equation}\label{eq:cyl-S}
+  \Vol_{n-1}(\partial C_{n, h}) = 2\omega_{n-1} + 2h\sigma_{n-2} = 2\omega_{n-1}\bigl(1 + (n-1)h\bigr),
+\end{equation}
+and its central section boundary area $A_{n, h}(\theta) := \Vol_{n-2}((\partial C_{n, h}) \cap u_\theta^\perp)$ is given in two regimes by:
+\begin{enumerate}
+  \item \emph{Regime I ($\tan\theta \le h$):}
+  \begin{equation}\label{eq:cyl-reg1}
+    A_{n, h}(\theta) = 2\sigma_{n-3} \int_0^{\pi/2} \cos^{n-3}\phi \sqrt{1 + \tan^2\theta \cos^2\phi}\,d\phi.
+  \end{equation}
+  In particular, $A_{n, h}(\theta)$ is strictly increasing on $[0, \arctan h]$, with $A_{n, h}(0) = \sigma_{n-2}$ and maximum on $[0, \arctan h]$ attained at $\theta = \arctan h$.
+  \item \emph{Regime II ($\tan\theta \ge h$):} Setting $t := h\cot\theta \in [0, 1]$, we have
+  \begin{equation}\label{eq:cyl-reg2}
+    A_{n, h}(t) = 2\omega_{n-2}(1 - t^2)^{\frac{n-2}{2}}
+      + 2\sigma_{n-3} \int_0^1 (1 - t^2 u^2)^{\frac{n-4}{2}} \sqrt{t^2 + h^2(1 - t^2 u^2)}\,du.
+  \end{equation}
+  At $t = 0$ ($\theta = \pi/2$), $A_{n, h}(0) = 2\omega_{n-2}(1 + (n-2)h)$; at $t = 1$ ($\theta = \arctan h$), \eqref{eq:cyl-reg2} agrees continuously with \eqref{eq:cyl-reg1}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Equation \eqref{eq:cyl-S} follows from summing the two flat caps $B_2^{n-1} \times \{\pm h\}$ (total area $2\omega_{n-1}$) and the lateral cylinder $S^{n-2} \times [-h, h]$ (area $2h\sigma_{n-2} = 2(n-1)h\omega_{n-1}$).
+
+In coordinates \eqref{eq:section-coords}, $x \in C_{n, h} \cap u_\theta^\perp$ if and only if
+\[
+  y_1^2 \cos^2\theta + |y'|^2 \le 1 \qquad \text{and} \qquad |y_1|\sin\theta \le h.
+\]
+When $\tan\theta \le h$, the first inequality implies $|y_1|\sin\theta \le \tan\theta \le h$, so the second constraint is redundant and $C_{n, h} \cap u_\theta^\perp$ is the $(n-1)$-dimensional prolate ellipsoid $(y_1/\sec\theta)^2 + |y'|^2 \le 1$. Parametrizing its boundary by $y_1 = \sec\theta\sin\phi$, $y' = \cos\phi\,\omega$ ($\phi \in [-\pi/2, \pi/2]$, $\omega \in S^{n-3}$) yields the surface element
+\[
+  \cos^{n-3}\phi \sqrt{\sec^2\theta\cos^2\phi + \sin^2\phi}\,d\phi\,d\sigma_{n-3}(\omega)
+  = \cos^{n-3}\phi \sqrt{1 + \tan^2\theta\cos^2\phi}\,d\phi\,d\sigma_{n-3}(\omega),
+\]
+proving \eqref{eq:cyl-reg1} (for $n = 3$, $\sigma_0 = 2$ and $\cos^0\phi = 1$). Since $\tan^2\theta$ is strictly increasing on $[0, \arctan h]$, so is $A_{n, h}(\theta)$.
+
+When $\tan\theta \ge h$, set $t = h\cot\theta \in [0, 1]$. The two flat caps at $y_1 = \pm h/\sin\theta$ are $(n-2)$-dimensional Euclidean balls $|y'|^2 \le 1 - h^2\cot^2\theta = 1 - t^2$ of combined $(n-2)$-area $2\omega_{n-2}(1 - t^2)^{(n-2)/2}$. On the curved lateral boundary, substitute $y_1 = (h/\sin\theta)u$ for $u \in [-1, 1]$, so $|y'| = \sqrt{1 - t^2 u^2}$. Using $h^2/\sin^2\theta = h^2(1 + \cot^2\theta) = h^2 + t^2$, the meridian arc-length element satisfies
+\[
+  \left(\frac{dy_1}{du}\right)^2 + \left(\frac{d|y'|}{du}\right)^2
+  = (h^2 + t^2) + \frac{t^4 u^2}{1 - t^2 u^2}
+  = \frac{t^2 + h^2(1 - t^2 u^2)}{1 - t^2 u^2}.
+\]
+Multiplying its square root by $|y'|^{n-3} = (1 - t^2 u^2)^{(n-3)/2}$ and integrating over $u \in [-1, 1]$ and $\omega \in S^{n-3}$ gives \eqref{eq:cyl-reg2}. Setting $u = \sin\phi$ at $t = 1$ recovers \eqref{eq:cyl-reg1} at $\theta = \arctan h$.
+\end{proof}
+
+\begin{proposition}[Oblate Ellipsoid Formulas and Monotonicity]\label{prop:ell-formulas}
+For $n \ge 3$ and $0 < c \le 1$, the oblate ellipsoid $E_{n, c}$ satisfies
+\begin{equation}\label{eq:ell-S}
+  \Vol_{n-1}(\partial E_{n, c}) = 2\sigma_{n-2}\int_0^{\pi/2} \sin^{n-2}\tau \sqrt{\cos^2\tau + c^2\sin^2\tau}\,d\tau,
+\end{equation}
+and for $s = \sin^2\theta \in [0, 1]$, letting $b(\theta)^2 := \bigl((1 - s) + s / c^2\bigr)^{-1} \in [c^2, 1]$,
+\begin{equation}\label{eq:ell-sec}
+  \Vol_{n-2}\bigl((\partial E_{n, c}) \cap u_\theta^\perp\bigr)
+  = 2\sigma_{n-3}\int_0^{\pi/2} \sin^{n-3}\tau \sqrt{\cos^2\tau + b(\theta)^2\sin^2\tau}\,d\tau.
+\end{equation}
+When $0 < c < 1$, $\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is strictly decreasing in $\theta \in [0, \pi/2]$ (and hence strictly increasing in $t = h\cot\theta \in [0, 1]$).
+\end{proposition}
+
+\begin{proof}
+Parametrizing $\partial E_{n, c}$ by $x' = \sin\tau\,\omega$ ($\omega \in S^{n-2}$) and $z = c\cos\tau$ ($\tau \in [0, \pi]$) gives $(d|x'|/d\tau)^2 + (dz/d\tau)^2 = \cos^2\tau + c^2\sin^2\tau$, yielding \eqref{eq:ell-S}. Under \eqref{eq:section-coords}, $x \in E_{n, c} \cap u_\theta^\perp$ becomes $y_1^2(\cos^2\theta + \sin^2\theta/c^2) + |y'|^2 \le 1$, an $(n-1)$-dimensional oblate ellipsoid with semi-axes $(b(\theta), 1, \dots, 1)$, so applying \eqref{eq:ell-S} in dimension $n-1$ gives \eqref{eq:ell-sec}. For $c < 1$, $b(\theta)^2$ is strictly decreasing in $s = \sin^2\theta$, establishing the monotonicity claim.
+\end{proof}
+
+\begin{proposition}[Radial Gauge Geometry and Curvature in $\R^3$]\label{prop:n3-formulas}
+Let $G \in C^\omega([0, 1])$ be strictly positive, set $g(\phi) := G(\cos^2\phi)$ for $\phi \in [0, \pi]$, and define the star body of revolution $K := \{x \in \R^3 : |x|\,G(x_3^2/|x|^2) \le 1\}$ (with radial function $\rho(\phi) = 1/g(\phi)$ in spherical colatitude $\phi$).
+\begin{enumerate}
+  \item If $g(\phi) + g''(\phi) > 0$ for all $\phi \in [0, \pi/2]$, then $K$ is a real-analytic ($C^\omega$), origin-symmetric, strictly convex body of revolution with both principal curvatures strictly positive at every point of $\partial K$.
+  \item Its surface area and central section perimeters ($s = \sin^2\theta \in [0, 1]$) are given without singularities by
+  \begin{align}
+    \Area(\partial K)
+      &= 4\pi \int_0^1 \frac{\sqrt{G(x^2)^2 + 4 x^2 (1 - x^2) G'(x^2)^2}}{G(x^2)^3}\,dx, \label{eq:n3-area}\\
+    \Per\bigl((\partial K) \cap u_\theta^\perp\bigr)
+      &= 4 \int_0^{\pi/2} \frac{\sqrt{G(u)^2 + 4 s^2 \cos^2\psi \sin^2\psi \, G'(u)^2}}{G(u)^2}\,d\psi,
+      \qquad u := s\cos^2\psi. \label{eq:n3-per}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $x_3^2/|x|^2$ is real-analytic on $\R^3 \setminus \{0\}$ and $G$ is real-analytic and positive on a neighborhood of $[0, 1]$, the boundary $\partial K = \{|x|\,G(x_3^2/|x|^2) = 1\}$ is a real-analytic surface of revolution. By the radial-to-gauge identity (formally verified in Lean 4 as \texttt{radial\_gauge\_curvature\_identity}), substituting $\rho = 1/g$, $\rho' = -g'/g^2$, and $\rho'' = (-g''g + 2(g')^2)/g^3$ gives
+\[
+  \rho^2 + 2(\rho')^2 - \rho\rho'' = \frac{g + g''}{g^3}.
+\]
+Hence the meridian principal curvature of $\partial K$ is
+\[
+  \kappa_1(\phi) = \frac{\rho^2 + 2(\rho')^2 - \rho\rho''}{(\rho^2 + (\rho')^2)^{3/2}}
+  = \frac{g(\phi)^3\bigl(g(\phi) + g''(\phi)\bigr)}{\bigl(g(\phi)^2 + g'(\phi)^2\bigr)^{3/2}} > 0
+  \qquad \text{for all } \phi \in [0, \pi/2].
+\]
+For the parallel (latitudinal) principal curvature $\kappa_2(\phi)$, the meridian curve $(R(\phi), Z(\phi)) = (\rho\sin\phi, \rho\cos\phi)$ has outward unit normal with radial component $(\rho\sin\phi - \rho'\cos\phi)/\sqrt{\rho^2 + (\rho')^2}$, so Meusnier's theorem gives
+\[
+  \kappa_2(\phi) = \frac{\rho\sin\phi - \rho'\cos\phi}{\rho\sin\phi\sqrt{\rho^2 + (\rho')^2}}
+  = \frac{g(\phi)}{\sqrt{g(\phi)^2 + g'(\phi)^2}} \cdot \frac{q(\phi)}{\sin\phi},
+  \qquad q(\phi) := g(\phi)\sin\phi + g'(\phi)\cos\phi.
+\]
+Because $g(\phi) = G(\cos^2\phi)$ is even around $\phi = 0$, we have $g'(0) = 0$, hence $q(0) = 0$. Differentiating yields the exact identity
+\[
+  q'(\phi) = \bigl(g(\phi) + g''(\phi)\bigr)\cos\phi > 0 \qquad \text{for all } \phi \in [0, \pi/2).
+\]
+Consequently $q(\phi) = \int_0^\phi (g(t) + g''(t))\cos t\,dt > 0$ for all $\phi \in (0, \pi/2]$, and by L'Hopital's rule $\lim_{\phi \to 0^+} q(\phi)/\sin\phi = q'(0) = g(0) + g''(0) > 0$. By symmetry $g(\pi - \phi) = g(\phi)$, both principal curvatures $\kappa_1, \kappa_2$ are strictly positive everywhere on $\partial K$, proving strict convexity.
+
+For \eqref{eq:n3-area}, the surface area of revolution is
+\[
+  \Area(\partial K) = 4\pi \int_0^{\pi/2} \rho(\phi)\sin\phi \sqrt{\rho(\phi)^2 + \rho'(\phi)^2}\,d\phi
+  = 4\pi \int_0^{\pi/2} \frac{\sqrt{g(\phi)^2 + g'(\phi)^2}}{g(\phi)^3}\sin\phi\,d\phi.
+\]
+Substituting $x = \cos\phi \in [0, 1]$ gives $g(\phi) = G(x^2)$ and $g'(\phi) = -2x\sqrt{1 - x^2}\,G'(x^2)$, yielding \eqref{eq:n3-area}. For \eqref{eq:n3-per}, a unit vector $v(\psi) = -\cos\psi\,w_1 + \sin\psi\,w_2 \in S^2 \cap u_\theta^\perp$ has third coordinate $v(\psi) \cdot e_3 = \sin\theta\cos\psi$, so $\cos^2\phi(\psi) = s\cos^2\psi =: u$. Its planar polar radius is $R(\psi) = 1/H(\psi)$ with $H(\psi) = G(u)$ and $H'(\psi) = -2s\cos\psi\sin\psi\,G'(u)$. Substituting into $\Per((\partial K) \cap u_\theta^\perp) = 4\int_0^{\pi/2} \sqrt{R(\psi)^2 + R'(\psi)^2}\,d\psi$ gives \eqref{eq:n3-per}.
+\end{proof}
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:cyl-ball}: Sharp Cylinder-versus-Ball Threshold at $n = 6$}{Proof of Theorem 1.2: Sharp Cylinder-versus-Ball Threshold at n = 6}}\label{sec:cyl-ball}
+
+We split the proof of Theorem~\ref{thm:cyl-ball} into three parts: (i) a completely elementary uniform analytic proof for all $n \ge 100$, (ii) a zero-float FLINT-Arb certification for $6 \le n \le 99$, and (iii) the sharpness proof showing impossibility for all $h > 0$ in $n \in \{3, 4, 5\}$.
+
+\subsection{\texorpdfstring{Uniform Analytic Proof for All $n \ge 100$}{Uniform Analytic Proof for All n >= 100}}
+
+Fix $c_0 := 48/25$, $\alpha := 9/5$, and for every integer $n \ge 100$ set
+\[
+  h_n := \frac{c_0\sqrt{n} - 1}{n - 1}.
+\]
+Then $1 + (n-1)h_n = c_0\sqrt{n}$ and $1 + (n-2)h_n = c_0\sqrt{n} - h_n$. Since $n \ge 100$, we have $\sqrt{n} \ge 10 > c_0$, hence
+\begin{equation}\label{eq:hn-bounds}
+\begin{aligned}
+  \frac{91}{50\sqrt{n}} = \frac{c_0 - 1/10}{\sqrt{n}}
+  &\le \frac{c_0 - 1/\sqrt{n}}{\sqrt{n}}
+  < \frac{n}{n-1}\cdot\frac{c_0 - 1/\sqrt{n}}{\sqrt{n}} \\
+  &= h_n
+  = \frac{c_0}{\sqrt{n}} - \frac{\sqrt{n} - c_0}{(n-1)\sqrt{n}}
+  < \frac{c_0}{\sqrt{n}} = \frac{48}{25\sqrt{n}}.
+\end{aligned}
+\end{equation}
+In particular $0 < h_n < 48/250 < 1/5$.
+
+\begin{lemma}[Vertical-Section Maximality for All $n \ge 100$]\label{lem:vert-max}
+For every integer $n \ge 100$ and every $\theta \in [0, \pi/2]$,
+\[
+  A_{n, h_n}(\theta) \le A_{n, h_n}(\pi/2) = 2\omega_{n-2}\bigl(1 + (n-2)h_n\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:cyl-formulas}, $A_{n, h_n}(\theta)$ is strictly increasing on Regime I ($\theta \in [0, \arctan h_n]$) and joins Regime II continuously at $t = 1$. Thus it suffices to prove $F_n(t) \le F_n(0)$ for all $t \in (0, 1]$, where (using $\sigma_{n-3} = (n-2)\omega_{n-2}$)
+\[
+  F_n(t) := \frac{A_{n, h_n}(t)}{2\omega_{n-2}}
+  = (1 - t^2)^{\frac{n-2}{2}} + (n-2)\int_0^1 (1 - t^2 u^2)^{\frac{n-4}{2}} \sqrt{t^2 + h_n^2(1 - t^2 u^2)}\,du,
+\]
+and $F_n(0) = 1 + (n-2)h_n$. We split $(0, 1]$ at $t_0 := \alpha/\sqrt{n} = 9/(5\sqrt{n})$.
+
+\medskip
+\noindent\textbf{Region I ($0 < t \le \alpha/\sqrt{n}$, i.e., $x := n t^2 \in (0, 81/25]$).}
+Since $n \ge 100$ and $u \in [0, 1]$, we have $t^2 u^2 \le \frac{81}{2500} < 1$, so $1 - t^2 u^2 \ge \frac{2419}{2500} > 0$. First, $(1 - t^2)^{(n-2)/2} < 1$. Second, for all $a \ge 0$ and $b > 0$, $(2b + a)^2 = 4b(a + b) + a^2 \ge 4b(a + b)$ (Lean 4: \texttt{sqrt\_upper\_bound\_cleared}), so $\sqrt{a + b} \le \sqrt{b} + a/(2\sqrt{b})$. Applying this with $a = t^2$ and $b = h_n^2(1 - t^2 u^2) > 0$ yields
+\[
+  F_n(t) - F_n(0)
+  < (n-2)h_n \int_0^1 \Bigl[(1 - t^2 u^2)^{\frac{n-3}{2}} - 1\Bigr]\,du
+    + \frac{(n-2)t^2}{2h_n} \int_0^1 (1 - t^2 u^2)^{\frac{n-5}{2}}\,du.
+\]
+Since $1 - y \le e^{-y}$ for all $y \in \R$, and for $n \ge 100$ we have $\frac{n-3}{2n} \ge \frac{97}{200} =: a_1$ and $\frac{n-5}{2n} \ge \frac{95}{200} = \frac{19}{40} =: a_2$, it follows that
+\[
+  (1 - t^2 u^2)^{\frac{n-3}{2}} \le e^{-a_1 x u^2},
+  \qquad
+  (1 - t^2 u^2)^{\frac{n-5}{2}} \le e^{-a_2 x u^2}.
+\]
+Note that $\int_0^1 (e^{-a_1 x u^2} - 1)\,du < 0$ for $x > 0$. By \eqref{eq:hn-bounds} and $\frac{n-2}{n-1} \ge \frac{98}{99}$ for all $n \ge 100$ (Lean 4: \texttt{monotone\_prefactor\_bound}), the prefactors satisfy
+\[
+  \frac{(n-2)h_n}{\sqrt{n}} = \frac{n-2}{n-1}\left(c_0 - \frac{1}{\sqrt{n}}\right)
+  \ge \frac{98}{99}\cdot\frac{91}{50} = \frac{4459}{2475} =: L_1,
+\]
+and
+\[
+  \frac{(n-2)t^2}{2h_n \sqrt{n}}
+  = x \cdot \frac{n-2}{n}\cdot\frac{n-1}{n}\cdot\frac{1}{2(c_0 - 1/\sqrt{n})}
+  < x \cdot \frac{1}{2(c_0 - 1/10)} = \frac{25}{91}\,x =: U_2\,x.
+\]
+Dividing by $\sqrt{n}$ gives
+\[
+  \frac{F_n(t) - F_n(0)}{\sqrt{n}}
+  < L_1 \int_0^1 \bigl(e^{-a_1 x u^2} - 1\bigr)\,du + U_2 x \int_0^1 e^{-a_2 x u^2}\,du.
+\]
+By Taylor's theorem with Lagrange remainder at degree $4$, for every $z \ge 0$ there exists $\xi \in [0, z]$ such that $e^{-z} - \sum_{k=0}^4 \frac{(-z)^k}{k!} = -\frac{e^{-\xi}}{120}z^5 \le 0$. Integrating term-by-term over $u \in [0, 1]$ using $\int_0^1 u^{2k}\,du = \frac{1}{2k+1}$, we obtain
+\[
+  \frac{F_n(t) - F_n(0)}{\sqrt{n}} < x\,R(x),
+  \qquad
+  R(x) := L_1 \sum_{k=1}^4 \frac{(-a_1)^k}{k!\,(2k+1)}\,x^{k-1}
+        + U_2 \sum_{j=0}^4 \frac{(-a_2)^j}{j!\,(2j+1)}\,x^j.
+\]
+Explicitly, $R(x) = \sum_{j=0}^4 r_j x^j$ with exact rational coefficients
+\begin{align*}
+  r_0 &= -\frac{2234593}{135135000}, &
+  r_1 &= -\frac{100869479}{90090000000}, &
+  r_2 &= \frac{14105709209}{10810800000000}, \\
+  r_3 &= -\frac{130503497745377}{544864320000000000}, &
+  r_4 &= \frac{130321}{2012774400}.
+\end{align*}
+Change variable to $\tau := \frac{25}{81}x \in [0, 1]$ and clear denominators by $D := 378378 \times 10^{16}$. Then $P(\tau) := -D\,R(\frac{81}{25}\tau) = \sum_{j=0}^4 P_j \tau^j$ has integer coefficients
+\begin{align*}
+  P_0 &= 62568604000000000000, &
+  P_1 &= 13726318702320000000, \\
+  P_2 &= -51826632547339440000, &
+  P_3 &= 30824404153467065892, \\
+  P_4 &= -26997603938309812500.
+\end{align*}
+Expanding $P(\tau)$ in the degree-4 Bernstein basis on $[0, 1]$ yields the exact identity (kernel-checked in Lean 4 as \texttt{region1\_poly\_strict\_pos})
+\[
+  P(\tau) = \sum_{k=0}^4 B_k \binom{4}{k} \tau^k (1 - \tau)^{4-k},
+\]
+with all five Bernstein coefficients strictly positive:
+\begin{align*}
+  B_0 &= 62568604000000000000, &
+  B_1 &= 66000183675580000000, \\
+  B_2 &= 60793991259936760000, &
+  B_3 &= 54656127791437046473, \\
+  B_4 &= 28295090370137813392.
+\end{align*}
+Since $\binom{4}{k}\tau^k(1-\tau)^{4-k} \ge 0$ and $\sum_{k=0}^4 \binom{4}{k}\tau^k(1-\tau)^{4-k} = 1$, we have $P(\tau) \ge B_4 > 0$ for every $\tau \in [0, 1]$. Hence $R(x) \le -B_4/D < -0.007478 < 0$ for all $x \in [0, 81/25]$, proving $F_n(t) < F_n(0)$ throughout Region~I.
+
+\medskip
+\noindent\textbf{Region II ($\alpha/\sqrt{n} \le t \le 1$).}
+For the cap term, $(1 - t^2)^{(n-2)/2} \le e^{-\frac{n-2}{2}t^2} \le e^{-\frac{98}{200}\alpha^2}$, so dividing by $\sqrt{n} \ge 10$ gives $(1 - t^2)^{(n-2)/2}/\sqrt{n} \le \frac{1}{10}e^{-\frac{98}{200}\alpha^2}$.
+For the lateral term, since $h_n < c_0/\sqrt{n}$ and $t \ge \alpha/\sqrt{n}$, we have $h_n/t < c_0/\alpha = 16/15$, hence
+\[
+  \sqrt{t^2 + h_n^2(1 - t^2 u^2)} \le t\sqrt{1 + (h_n/t)^2} < t\sqrt{1 + (c_0/\alpha)^2}.
+\]
+Furthermore,
+\[
+  \int_0^1 (1 - t^2 u^2)^{\frac{n-4}{2}}\,du \le \int_0^\infty e^{-\frac{n-4}{2}t^2 u^2}\,du = \frac{1}{t}\sqrt{\frac{\pi}{2(n-4)}}.
+\]
+The factor $t$ cancels identically, and since $\frac{(n-2)^2}{n(n-4)} = 1 + \frac{4}{n(n-4)}$ is strictly decreasing for $n > 4$, we have $\frac{n-2}{\sqrt{n(n-4)}} \le \frac{98}{\sqrt{9600}}$ for all $n \ge 100$. Finally, by \eqref{eq:hn-bounds},
+\[
+  \frac{F_n(0)}{\sqrt{n}} = \frac{c_0\sqrt{n} - h_n}{\sqrt{n}} = c_0 - \frac{h_n}{\sqrt{n}} > c_0 - \frac{c_0}{n} \ge c_0 - \frac{c_0}{100}.
+\]
+Combining these three bounds gives, for all $n \ge 100$ and all $t \in [\alpha/\sqrt{n}, 1]$,
+\[
+  \frac{F_n(t) - F_n(0)}{\sqrt{n}}
+  < \frac{1}{10}e^{-\frac{98}{200}\left(\frac{9}{5}\right)^2}
+    + \frac{98}{\sqrt{9600}}\sqrt{\frac{\pi}{2}}\sqrt{1 + \left(\frac{16}{15}\right)^2}
+    - \frac{99}{100}\cdot\frac{48}{25}
+  < -0.04748 < 0,
+\]
+certified rigorously by FLINT-Arb. This completes the proof of Lemma~\ref{lem:vert-max}.
+\end{proof}
+
+\begin{lemma}[Telescoping Gamma Bound and Strict Violation for All $n \ge 100$]\label{lem:tail-viol}
+Define $g_k := \omega_{k-1}/\omega_k$ and $u_k := 2\pi g_k^2$ for $k \ge 1$. Then:
+\begin{enumerate}
+  \item $u_k < k + \frac{1}{2} + \frac{1}{8k}$ for every integer $k \ge 1$.
+  \item For every integer $n \ge 100$,
+  \[
+    \frac{\Vol_{n-1}(\partial C_{n, h_n})}{\sigma_{n-1}}
+    > \left(\frac{A_{n, h_n}(\pi/2)}{\sigma_{n-2}}\right)^{\frac{n-1}{n-2}}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Using the recursion $\omega_k = \frac{2\pi}{k}\omega_{k-2}$, we have $g_k g_{k-1} = \frac{k}{2\pi}$ and $g_{k+2} = \frac{k+2}{k+1}g_k$, so $u_{k+2} = u_k \frac{(k+2)^2}{(k+1)^2}$. Set $U(k) := k + \frac{1}{2} + \frac{1}{8k} = \frac{8k^2 + 4k + 1}{8k}$. Clearing the positive denominator $8k(k+1)^2(k+2)$ yields the exact identity (Lean 4: \texttt{gamma\_telescoping\_strict})
+\[
+  (8k^2 + 4k + 1)(k+2)^3 - \bigl(8(k+2)^2 + 4(k+2) + 1\bigr)k(k+1)^2 = 3k + 8 > 0
+\]
+for every $k \ge 1$, which means
+\[
+  \frac{u_{k+2}}{U(k+2)} = \frac{u_k}{U(k)} \cdot \frac{U(k)\frac{(k+2)^2}{(k+1)^2}}{U(k+2)} > \frac{u_k}{U(k)}.
+\]
+Thus $j \mapsto u_{k+2j}/U(k+2j)$ is strictly increasing in $j \ge 0$. By Stirling's formula (or Wallis's product), $\lim_{m \to \infty} u_m / m = 1$, hence $\lim_{j \to \infty} u_{k+2j}/U(k+2j) = 1$, proving $u_k < U(k)$ for every $k \ge 1$.
+
+For part~(2), let $m := n - 1 \ge 99$. By Proposition~\ref{prop:cyl-formulas} and $\sigma_{k-1} = k\omega_k$,
+\[
+  \frac{\Vol_{n-1}(\partial C_{n, h_n})}{\sigma_{n-1}} = \frac{2 g_n}{n} c_0\sqrt{n},
+  \qquad
+  \frac{A_{n, h_n}(\pi/2)}{\sigma_{n-2}} = \frac{2 g_m}{m}(c_0\sqrt{n} - h_n) =: \mathrm{RHS}(n).
+\]
+The target inequality is equivalent to $(n-2)\ln\mathrm{LHS}(n) > \ln\mathrm{RHS}(n)$, where
+\[
+  \mathrm{LHS}(n) := \frac{\Vol_{n-1}(\partial C_{n, h_n})/\sigma_{n-1}}{A_{n, h_n}(\pi/2)/\sigma_{n-2}}
+  = \frac{m}{n}\cdot\frac{g_n}{g_m}\cdot\frac{1}{1 - \frac{h_n}{c_0\sqrt{n}}}
+  = \frac{m}{u_m}\cdot\frac{1}{1 - \frac{h_n}{c_0\sqrt{n}}},
+\]
+since $g_n / g_m = g_n g_m / g_m^2 = \frac{n}{2\pi g_m^2} = \frac{n}{u_m}$. For $n \ge 100$,
+\[
+  \frac{h_n}{c_0\sqrt{n}} = \frac{1 - \frac{1}{c_0\sqrt{n}}}{m}
+  \ge \frac{1 - \frac{25}{480}}{m} = \frac{91}{96 m},
+\]
+so $1 - \frac{h_n}{c_0\sqrt{n}} \le 1 - \frac{91}{96 m}$. Combining this with $u_m/m < 1 + \frac{1}{2m} + \frac{1}{8m^2}$ from part~(1) and the exact identity (Lean 4: \texttt{lemmaB\_lhs\_denominator\_strict})
+\[
+  (96m - 91)(8m^2 + 4m + 1) + (268m + 91) = 8m^2(96m - 43)
+\]
+gives $\frac{u_m}{m}\bigl(1 - \frac{h_n}{c_0\sqrt{n}}\bigr) < 1 - \frac{43}{96m}$. Using $-\ln(1 - y) > y$ for $y \in (0, 1)$ and $m \ge 99$, we obtain
+\[
+  (n-2)\ln\mathrm{LHS}(n) = (m-1)\ln\mathrm{LHS}(n)
+  > -(m-1)\ln\left(1 - \frac{43}{96 m}\right)
+  > \frac{m-1}{m}\cdot\frac{43}{96}
+  \ge \frac{98}{99}\cdot\frac{43}{96}
+  = \frac{2107}{4752}.
+\]
+For the right-hand side, substituting $2g_m = \sqrt{2/\pi}\sqrt{u_m}$ and $n = m + 1$ yields
+\[
+  \mathrm{RHS}(n) = c_0\sqrt{\frac{2}{\pi}}\cdot\frac{\sqrt{u_m(m+1)}}{m}\cdot\left(1 - \frac{h_n}{c_0\sqrt{n}}\right).
+\]
+By part~(1) and the exact quadratic bound (Lean 4: \texttt{lemmaB\_rhs\_quad\_strict}, valid for all $m \ge 2$)
+\[
+  8m(5m + 4)^2 - (200m^3 + 300m^2 + 125m + 25) = 20m^2 + 3m - 25 > 0,
+\]
+we have $u_m(m+1) < (m + \frac{1}{2} + \frac{1}{8m})(m+1) < (m + \frac{4}{5})^2$, so $\frac{\sqrt{u_m(m+1)}}{m} < 1 + \frac{4}{5m}$. Applying the contraction identity (Lean 4: \texttt{lemmaB\_rhs\_contraction\_strict})
+\[
+  (5m + 4)(96m - 91) + (71m + 364) = 480m^2
+\]
+shows $\bigl(1 + \frac{4}{5m}\bigr)\bigl(1 - \frac{91}{96m}\bigr) < 1$ for every $m \ge 1$. Therefore, for every $n \ge 100$,
+\[
+  \ln\mathrm{RHS}(n) < \ln\left(\frac{48}{25}\sqrt{\frac{2}{\pi}}\right)
+  = 0.426533833\ldots
+  < 0.443392255\ldots
+  = \frac{2107}{4752}
+  < (n-2)\ln\mathrm{LHS}(n),
+\]
+with a uniform positive margin exceeding $0.016858$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:vert-max} and~\ref{lem:tail-viol} proves Theorem~\ref{thm:cyl-ball} for all $n \ge 100$: choosing any $r_n$ strictly between $(A_{n, h_n}(\pi/2)/\sigma_{n-2})^{1/(n-2)}$ and $(\Vol_{n-1}(\partial C_{n, h_n})/\sigma_{n-1})^{1/(n-1)}$ yields the strict violation.
+
+\subsection{\texorpdfstring{Zero-Float Certification for $6 \le n \le 99$}{Zero-Float Certification for 6 <= n <= 99}}
+
+For each integer $6 \le n \le 99$, we specify an explicit half-height $h_n \in (0, 1]$: for $6 \le n \le 24$ we use the exact rational values listed in Table~\ref{tab:hn-finite}, and for $25 \le n \le 99$ we set $h_n := \bigl(\frac{37}{20}\sqrt{n} - 1\bigr)/(n-1)$.
+
+To certify $\max_{t \in [0, 1]} A_{n, h}(t) / \sigma_{n-2} < \bigl(\Vol_{n-1}(\partial C_{n, h})/\sigma_{n-1}\bigr)^{(n-2)/(n-1)}$ rigorously over the entire continuum $t \in [0, 1]$ (which automatically covers Regime~I by Proposition~\ref{prop:cyl-formulas}), we exploit the exact componentwise monotonicity of \eqref{eq:cyl-reg2}: whenever $n \ge 4$, $0 < h \le 1$, and $0 \le t_{\mathrm{lo}} \le t \le t_{\mathrm{hi}} \le 1$, we have $1 - h^2 u^2 \ge 0$ for all $u \in [0, 1]$, so
+\begin{align}
+  (1 - t^2)^{\frac{n-2}{2}} &\le (1 - t_{\mathrm{lo}}^2)^{\frac{n-2}{2}}, \nonumber\\
+  (1 - t^2 u^2)^{\frac{n-4}{2}} &\le (1 - t_{\mathrm{lo}}^2 u^2)^{\frac{n-4}{2}}, \nonumber\\
+  \sqrt{t^2 + h^2(1 - t^2 u^2)} &= \sqrt{h^2 + t^2(1 - h^2 u^2)} \le \sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}. \label{eq:reg2-mono}
+\end{align}
+Hence on any subinterval $[t_{\mathrm{lo}}, t_{\mathrm{hi}}] \subset [0, 1]$ with $t_{\mathrm{lo}} < 1$,
+\begin{equation}\label{eq:reg2-ub}
+  \sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)
+  \le 2\omega_{n-2}(1 - t_{\mathrm{lo}}^2)^{\frac{n-2}{2}}
+    + 2\sigma_{n-3}\int_0^1 (1 - t_{\mathrm{lo}}^2 u^2)^{\frac{n-4}{2}} \sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}\,du.
+\end{equation}
+The integrand on the right-hand side of \eqref{eq:reg2-ub} is real-analytic on $[0, 1]$ (since $h^2 > 0$ and $1 - t_{\mathrm{lo}}^2 > 0$), so \texttt{flint.acb.integral} computes a guaranteed ball enclosure with zero discretization error in $u$. Adaptive bisection on $t \in [0, 1]$ in \texttt{verify/verify\_zero\_float.py} certifies every integer $6 \le n \le 99$, with minimum certified violation ratio exceeding $1.000000625$ (attained at $n = 95$, where the adaptive cover stops once strictly above $1$). Representative certified lower bounds are summarized in Table~\ref{tab:hn-finite}.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit half-heights $h_n$ and FLINT-Arb certified violation ratio lower bounds for $C_{n, h_n}$ versus $r_n B_2^n$ (Theorem~\ref{thm:cyl-ball}). For $25 \le n \le 99$, $h_n = (\frac{37}{20}\sqrt{n} - 1)/(n-1)$.}
+\label{tab:hn-finite}
+\small
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$n$ & $h_n$ & Cert.\ LB & $n$ & $h_n$ & Cert.\ LB & $n$ & $h_n$ & Cert.\ LB \\
+\midrule
+$6$  & $3/5$   & $1.000040$ & $14$ & $2/5$   & $1.000082$ & $22$ & $7/20$ & $1.000089$ \\
+$7$  & $11/20$ & $1.000010$ & $15$ & $2/5$   & $1.000033$ & $23$ & $3/10$ & $1.000002$ \\
+$8$  & $1/2$   & $1.000016$ & $16$ & $2/5$   & $1.000272$ & $24$ & $3/10$ & $1.000043$ \\
+$9$  & $1/2$   & $1.000052$ & $17$ & $7/20$  & $1.000077$ & $25$ & formula & $1.000104$ \\
+$10$ & $9/20$  & $1.000125$ & $18$ & $7/20$  & $1.000088$ & $30$ & formula & $1.000256$ \\
+$11$ & $9/20$  & $1.000321$ & $19$ & $7/20$  & $1.000087$ & $50$ & formula & $1.000117$ \\
+$12$ & $9/20$  & $1.000285$ & $20$ & $7/20$  & $1.000186$ & $80$ & formula & $1.000059$ \\
+$13$ & $2/5$   & $1.000038$ & $21$ & $7/20$  & $1.000182$ & $99$ & formula & $1.000047$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\texorpdfstring{Sharpness Proof for $n \in \{3, 4, 5\}$}{Sharpness Proof for n in {3, 4, 5}}}
+
+Fix $n \in \{3, 4, 5\}$, and set $c_n := 2\omega_{n-1}/\sigma_{n-1}$ and $d_n := 2\omega_{n-2}/\sigma_{n-2}$. We must prove that for every $h > 0$,
+\begin{equation}\label{eq:sharp-goal}
+  \frac{\Vol_{n-1}(\partial C_{n, h})}{\sigma_{n-1}}
+  = c_n\bigl(1 + (n-1)h\bigr)
+  < \left(\max_{\theta \in [0, \pi/2]} \frac{A_{n, h}(\theta)}{\sigma_{n-2}}\right)^{\frac{n-1}{n-2}}.
+\end{equation}
+We partition $(0, \infty)$ into three intervals using $h_{\min} = 2/5$ and $h_{\max} = 3$:
+\begin{enumerate}
+  \item \emph{Small-$h$ tail ($0 < h \le 2/5$):} At $\theta = 0$, $C_{n, h} \cap e_n^\perp = B_2^{n-1}$ has boundary area $A_{n, h}(0) = \sigma_{n-2}$, so the right-hand side of \eqref{eq:sharp-goal} is at least $1$. On the left-hand side, $c_n(1 + (n-1)h) \le c_n(1 + \frac{2}{5}(n-1))$, which equals $9/10$ for $n = 3$, $\frac{44}{15\pi} < 0.9338$ for $n = 4$, and $39/40 = 0.975$ for $n = 5$, all strictly less than $1$.
+  \item \emph{Large-$h$ tail ($h \ge 3$):} At the vertical section $t = 0$ ($\theta = \pi/2$), we have $A_{n, h}(\pi/2)/\sigma_{n-2} = d_n(1 + (n-2)h)$. Writing $y := 1 + (n-2)h \ge 1 + 3(n-2)$, we have $1 + (n-1)h < \frac{n-1}{n-2} y$, so \eqref{eq:sharp-goal} holds whenever
+  \[
+    y^{\frac{1}{n-2}} > \frac{c_n \frac{n-1}{n-2}}{d_n^{\frac{n-1}{n-2}}}.
+  \]
+  Since $y \ge 1 + 3(n-2)$ (equal to $4, 7, 10$ for $n = 3, 4, 5$), the left-hand side minus the right-hand side is certified strictly positive in FLINT-Arb with gaps exceeding $1.5325$, $0.8451$, and $0.5867$ for $n = 3, 4, 5$, respectively.
+  \item \emph{Compact middle range ($h \in [2/5, 3]$):} For any fixed $t \in [0, 1]$, \eqref{eq:cyl-reg2} is strictly increasing in $h > 0$. Therefore, on any subinterval $[h_{\mathrm{lo}}, h_{\mathrm{hi}}] \subset [2/5, 3]$, we have $\Vol_{n-1}(\partial C_{n, h})/\sigma_{n-1} \le c_n(1 + (n-1)h_{\mathrm{hi}})$ while $\max_\theta A_{n, h}(\theta) \ge \max_{t \in W} A_{n, h_{\mathrm{lo}}}(t)$ for the witness set $W = \{0, 1/4, 2/5, 1/2, 3/5, 7/10, 4/5, 9/10, 1\}$. Adaptive subdivision in \path{verify/verify_zero_float.py} certifies the upper bound on the ratio in \eqref{eq:sharp-goal} to be strictly below $1$ across $[2/5, 3]$: at most $0.995139$ for $n = 3$ ($30$ subintervals), $0.999390$ for $n = 4$ ($45$ subintervals), and $0.9999985$ for $n = 5$ ($96$ subintervals).
+\end{enumerate}
+This completes the proof of Theorem~\ref{thm:cyl-ball}.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:n45} ($n = 4, 5$) and Theorem~\ref{thm:n3} ($n = 3$)}{Proof of Theorem 1.3 (n = 4, 5) and Theorem 1.4 (n = 3)}}\label{sec:low-dim}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:n45}: Cylinders versus Oblate Ellipsoids in $n = 4, 5$}{Proof of Theorem 1.3: Cylinders versus Oblate Ellipsoids in n = 4, 5}}
+
+Fix $(n, h, c) \in \{(4, 1/5, 2/5),\; (5, 1/10, 1/4)\}$. A scaling factor $s_n > 0$ makes $(C_{n, h}, s_n E_{n, c})$ strictly violate the surface-area Busemann-Petty inequality if and only if
+\[
+  \max_{\theta \in [0, \pi/2]} \frac{A_{n, h}(\theta)}{\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)}
+  < s_n^{n-2}
+  < \left(\frac{\Vol_{n-1}(\partial C_{n, h})}{\Vol_{n-1}(\partial E_{n, c})}\right)^{\frac{n-2}{n-1}} =: T_n.
+\]
+We certify rigorously that the left-hand maximum is strictly less than $T_n$:
+\begin{itemize}
+  \item \emph{Regime I ($\theta \in [0, \arctan h]$):} By Propositions~\ref{prop:cyl-formulas} and~\ref{prop:ell-formulas}, $A_{n, h}(\theta)$ is strictly increasing while $\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is strictly decreasing on $[0, \arctan h]$. Thus their ratio attains its Regime~I maximum at the boundary $\theta = \arctan h$ ($s_{\mathrm{edge}} = h^2/(1 + h^2)$), where \texttt{flint.acb.integral} directly certifies the ratio to be strictly below $T_n$.
+  \item \emph{Regime II ($t = h\cot\theta \in [0, 1]$):} On any subinterval $[t_{\mathrm{lo}}, t_{\mathrm{hi}}] \subset [0, 1]$, \eqref{eq:reg2-ub} gives a rigorous upper bound $A_{\mathrm{ub}}$ on $\sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)$ (note $h \le 1/5 < 1$). Meanwhile, since $s(t) = \sin^2\theta = h^2/(t^2 + h^2)$ is strictly decreasing in $t$, Proposition~\ref{prop:ell-formulas} implies that $\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is strictly increasing in $t$, so its infimum over $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ is attained at $t_{\mathrm{lo}}$ (i.e., $s = h^2/(t_{\mathrm{lo}}^2 + h^2)$). Adaptive bisection in \texttt{verify/verify\_zero\_float.py} certifies $A_{\mathrm{ub}} / \Vol_{n-2}((\partial E_{n, c}) \cap u_{\theta(t_{\mathrm{lo}})}^\perp) < T_n$ over all of $[0, 1]$ in $88$ subintervals for $n = 4$ and $74$ subintervals for $n = 5$, yielding the certified bounds stated in Theorem~\ref{thm:n45} (Table~\ref{tab:n45-cert}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-float FLINT-Arb certified quantities for Theorem~\ref{thm:n45} ($C_{n, h}$ versus $s_n E_{n, c}$).}
+\label{tab:n45-cert}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$n$ & $(h, c)$ & Target $T_n$ & Cert.\ max ratio UB & Valid interval for $s_n$ & Viol.\ LB & Subint. \\
+\midrule
+$4$ & $(1/5, 2/5)$  & $1.1031777\ldots$ & $< 1.1030859$ & $(1.050279,\; 1.050322)$ & $> 1.000124$ & $88$ \\
+$5$ & $(1/10, 1/4)$ & $1.0969540\ldots$ & $< 1.0968896$ & $(1.031307,\; 1.031326)$ & $> 1.000078$ & $74$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:n3}: Real-Analytic Counterexample in $n = 3$}{Proof of Theorem 1.4: Real-Analytic Counterexample in n = 3}}
+
+Let $G_1, G_2$ be defined by \eqref{eq:G1-def}, \eqref{eq:G2-def}, and \eqref{eq:n3-c-def}, and write $g_i(\phi) = G_i(\cos^2\phi)$.
+
+\begin{remark}[Mean-Curvature Obstruction and Design Principle]\label{rem:mean-curvature}
+Around a Euclidean ball $B_2^n$, a normal variation $\eta$ produces first variation $\delta\Vol_{n-1}(\partial K) = (n-1)\int_{S^{n-1}}\eta\,d\sigma$ and $\delta\Vol_{n-2}((\partial K) \cap u^\perp) = (n-2)\int_{S^{n-1}\cap u^\perp}\eta\,d\sigma_{n-2}$. Integrating the second relation over $u \in S^{n-1}$ shows that no first-order perturbation of a ball can violate surface-area Busemann-Petty in any dimension. For a general smooth body $K_1$, however, the first variation of total surface area is $\int_{\partial K_1} H_{\partial K_1}\eta\,d\mathcal{H}^{n-1}$ (weighted by ambient mean curvature $H_{\partial K_1}$), whereas the first variation of section boundary area is weighted only by the $(n-2)$-dimensional curvature of the section $\partial K_1 \cap u^\perp$ and misses the transverse principal curvature. By choosing $K_1$ as an $L^8$-flattened body of revolution ($g_1(\phi) = ((3\cos\phi)^8 + \sin^8\phi)^{1/8} + \frac{1}{10}\sqrt{(3\cos\phi)^2 + \sin^2\phi}$), we concentrate meridian curvature $\kappa_1$ along the equatorial rim while keeping $K_1$ strictly convex and real-analytic; solving a small linear program in the five even cosine modes $\cos(2m\phi) = T_m(2\cos^2\phi - 1)$ ($0 \le m \le 4$) then produces the explicit rational perturbation \eqref{eq:n3-c-def} that strictly increases every central section perimeter while strictly decreasing total surface area.
+\end{remark}
+
+We now certify all three assertions of Theorem~\ref{thm:n3} rigorously in FLINT-Arb using \path{verify/verify_zero_float.py}.
+
+\medskip
+\noindent\textbf{Step 1 (Real-analyticity and strict convexity).}
+On $[0, 1]$, $S(u) := 6561 u^4 + (1-u)^4$ is strictly convex with global minimum at $u = 1/10$ equal to $13122/10000 > 1.3122$, and $E(u) := 1 + 8u \ge 1$. Thus $G_1$ and $G_2$ are real-analytic on a neighborhood of $[0, 1]$. For $g_1(\phi) = \bigl((3\cos\phi)^8 + \sin^8\phi\bigr)^{1/8} + \frac{1}{10}\sqrt{(3\cos\phi)^2 + \sin^2\phi}$, note that any function of the form $f(\phi) = \cos\phi\,\psi(\tan\phi)$ satisfies $f''(\phi) + f(\phi) = \sec^3\phi\,\psi''(\tan\phi)$. Applying this identity to $\psi(t) = (A + B t^p)^{1/p}$ (for which $\psi''(t) = (p-1)AB t^{p-2}(A + B t^p)^{1/p - 2}$) with $(A, B, p) = (3^8, 1, 8)$ and $(9, 1, 2)$ yields, with $u = \cos^2\phi \in [0, 1]$,
+\[
+  g_1''(\phi) + g_1(\phi)
+  = \frac{7 \cdot 6561\,u^3(1 - u)^3}{\bigl(6561 u^4 + (1 - u)^4\bigr)^{15/8}}
+    + \frac{9/10}{(1 + 8u)^{3/2}}.
+\]
+Since $\frac{d^2}{d\phi^2}\cos(2m\phi) + \cos(2m\phi) = (1 - 4m^2)\cos(2m\phi) = (1 - 4m^2)T_m(2u - 1)$, we have
+\[
+  g_2''(\phi) + g_2(\phi) = g_1''(\phi) + g_1(\phi) + \sum_{m=0}^4 (1 - 4m^2) c_m T_m(2u - 1).
+\]
+Evaluating both $G_i(u)$ and $w_i(u) := g_i''(\phi) + g_i(\phi)$ in FLINT-Arb over a uniform partition of $[0, 1]$ into $200$ subintervals certifies simultaneously for all $u \in [0, 1]$:
+\[
+  G_1(u) > 1.0942, \qquad G_2(u) > 1.0941, \qquad w_1(u) > 0.03333, \qquad w_2(u) > 0.03559.
+\]
+By Proposition~\ref{prop:n3-formulas}(1), $K_1$ and $K_2$ are real-analytic, origin-symmetric, strictly convex bodies of revolution with strictly positive principal curvatures everywhere on their boundaries.
+
+\medskip
+\noindent\textbf{Step 2 (Total surface area inequality).}
+Evaluating \eqref{eq:n3-area} in \texttt{flint.acb.integral} at relative tolerance $10^{-25}$ certifies
+\begin{align*}
+  \Area(\partial K_1) &= 7.61657932681445058817071449922936 \pm 5.21 \times 10^{-33}, \\
+  \Area(\partial K_2) &= 7.61657030285498983135059396133982 \pm 4.77 \times 10^{-33}, \\
+  \Area(\partial K_1) - \Area(\partial K_2) &= 9.02395946075682012053788954 \times 10^{-6} \pm 6.70 \times 10^{-33} > 0.
+\end{align*}
+
+\medskip
+\noindent\textbf{Step 3 (Uniform central section perimeter inequality over all $s \in [0, 1]$).}
+Write $D(s) := \Per((\partial K_2) \cap u_\theta^\perp) - \Per((\partial K_1) \cap u_\theta^\perp) = 4\int_0^{\pi/2} (f_2 - f_1)(s, \psi)\,d\psi$ via \eqref{eq:n3-per}, where $f_i = \sqrt{R_i}/G_i^2$ and $R_i = G_i^2 + 4s^2\cos^2\psi\sin^2\psi\,(G_i')^2$ evaluated at $u = s\cos^2\psi$. To prevent catastrophic interval cancellation when bounding $D'(s) = 4\int_0^{\pi/2} \partial_s(f_2 - f_1)\,d\psi$ over an interval $s \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$, we rationalize $f_2 - f_1$ identically in terms of $\delta G := G_2 - G_1 = \sum_{m=0}^4 c_m T_m(2u-1)$ and $\delta G' := G_2' - G_1'$:
+\begin{equation}\label{eq:cancel-free}
+  f_2 - f_1 = \frac{N(s, \psi)}{G_1^2 G_2^2\bigl(G_1^2\sqrt{R_2} + G_2^2\sqrt{R_1}\bigr)},
+\end{equation}
+where the cancellation-free numerator is
+\begin{align*}
+  N(s, \psi) &:= -G_1^2 G_2^2(G_1 + G_2)\,\delta G \\
+  &\quad + 4 s^2 \cos^2\psi\sin^2\psi\,\bigl(G_1^2\delta G' - (G_1 + G_2)\delta G\,G_1'\bigr)\bigl(G_1^2 G_2' + G_2^2 G_1'\bigr).
+\end{align*}
+Evaluating \eqref{eq:cancel-free} in first-order dual-number FLINT-Arb arithmetic (\texttt{DualArb}, using exact monotone endpoint enclosures for $u^k$ and $(1-u)^k$ to avoid interval wrapping) over a uniform partition of $[0, \pi/2]$ into $N_\psi \in \{128, 256\}$ subintervals $I_k$ of width $h_\psi = \pi/(2 N_\psi)$ gives a rigorous enclosure
+\[
+  J(s_{\mathrm{box}}) := \sum_{k=0}^{N_\psi-1} \partial_s(f_2 - f_1)(s_{\mathrm{box}}, I_k)\,h_\psi
+  \ni \tfrac{1}{4}D'(s)
+  \qquad (\forall s \in s_{\mathrm{box}}),
+\]
+and hence a rigorous Lipschitz upper bound $L(s_{\mathrm{box}}) := 4\sup |J(s_{\mathrm{box}})| \ge \sup_{s \in s_{\mathrm{box}}} |D'(s)|$.
+
+For any subinterval $[s_{\mathrm{lo}}, s_{\mathrm{hi}}] \subset [0, 1]$ with midpoint $s_{\mathrm{mid}} = (s_{\mathrm{lo}} + s_{\mathrm{hi}})/2$, certifying $D(s_{\mathrm{mid}})$ via \texttt{flint.acb.integral} and verifying
+\[
+  D(s_{\mathrm{mid}}) - \frac{s_{\mathrm{hi}} - s_{\mathrm{lo}}}{2}\,L([s_{\mathrm{lo}}, s_{\mathrm{hi}}]) > 0
+\]
+proves $D(s) > 0$ for every $s \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$. Adaptive bisection starting from $16$ uniform bins covers the entire interval $[0, 1]$ in $444$ certified subintervals with certified global lower bound
+\[
+  \inf_{s \in [0, 1]} D(s) > 7.934 \times 10^{-8} > 0
+\]
+(the true minimum of $D(s)$ on $[0, 1]$ is $3.101601\ldots \times 10^{-6}$, confirmed to 55 decimal digits in \texttt{verify/hp\_check.py}). This completes the proof of Theorem~\ref{thm:n3}.
+
+\section{\texorpdfstring{Proof of Proposition~\ref{prop:smooth} and Theorem~\ref{thm:main}}{Proof of Proposition 1.5 and Theorem 1.1}}\label{sec:smooth}
+
+\begin{proof}[Proof of Proposition~\ref{prop:smooth}]
+Fix $n \ge 4$, $h > 0$, and $p \ge 1$. Because $2p$ is a positive even integer, $|x'|^{2p} = (x_1^2 + \dots + x_{n-1}^2)^p$ is a homogeneous polynomial of degree $2p$, so $N_1(x', z) := (|x'|^{2p} + (z/h)^{2p})^{1/(2p)}$ and $N_2(x', z) := \sqrt{|x'|^2 + (z/h)^2}$ are both real-analytic on $\R^n \setminus \{0\}$, origin-symmetric, $O(n-1)$-invariant, and positively homogeneous of degree $1$. Since $N_1$ is the $\ell_{2p}$-norm composed with the convex map $(x', z) \mapsto (|x'|, |z|/h)$, $N_1$ is convex and hence has positive semidefinite Hessian $D^2 N_1(x) \succeq 0$ for all $x \ne 0$. Meanwhile, $N_2(x) = \|D x\|_2$ with $D = \operatorname{diag}(1, \dots, 1, 1/h)$ satisfies $D^2 N_2(x)(v, v) > 0$ for every vector $v \notin \R x$. At any boundary point $x \in \partial\widetilde{K}_1^{(p)}$, a nonzero tangent vector $v \in T_x(\partial\widetilde{K}_1^{(p)})$ satisfies $\langle \nabla F_p(x), v \rangle = 0$ whereas Euler's homogeneous function theorem gives $\langle \nabla F_p(x), x \rangle = F_p(x) = 1 \ne 0$, so $v \notin \R x$. Therefore the second fundamental form of $\partial\widetilde{K}_1^{(p)}$ satisfies
+\[
+  \mathrm{II}_x(v, v) = \frac{D^2 F_p(x)(v, v)}{|\nabla F_p(x)|}
+  \ge \frac{1}{p}\cdot\frac{D^2 N_2(x)(v, v)}{|\nabla F_p(x)|} > 0,
+\]
+proving that $\widetilde{K}_1^{(p)}$ is real-analytic and strictly convex with strictly positive principal curvatures everywhere.
+
+Next, for every $x = (x', z) \in \R^n$,
+\[
+  \max(|x'|, |z|/h) < F_p(x', z) \le \bigl(2^{1/(2p)} + \sqrt{2}/p\bigr)\max(|x'|, |z|/h).
+\]
+Setting $\lambda_p := \bigl(2^{1/(2p)} + \sqrt{2}/p\bigr)^{-1}$, we obtain $\lambda_p \nearrow 1$ as $p \to \infty$ and the exact nested inclusions
+\begin{equation}\label{eq:nested}
+  \lambda_p\,C_{n, h} \subset \widetilde{K}_1^{(p)} \subset C_{n, h}.
+\end{equation}
+Recall that surface area of convex bodies is monotone under inclusion in every dimension $m \ge 2$ (for convex bodies $A \subset B \subset \R^m$, the nearest-point projection onto $A$ is $1$-Lipschitz and maps $\partial B$ onto $\partial A$, or equivalently Cauchy's surface area formula compares projection areas pointwise, so $\Vol_{m-1}(\partial A) \le \Vol_{m-1}(\partial B)$). Applying this monotonicity to \eqref{eq:nested} in $\R^n$ and in every central hyperplane $u^\perp \cong \R^{n-1}$ gives simultaneously:
+\begin{align*}
+  \Vol_{n-1}\bigl(\partial\widetilde{K}_1^{(p)}\bigr) &\ge \lambda_p^{n-1}\Vol_{n-1}(\partial C_{n, h}), \\
+  \Vol_{n-2}\bigl((\partial\widetilde{K}_1^{(p)}) \cap u^\perp\bigr) &\le \Vol_{n-2}\bigl((\partial C_{n, h}) \cap u^\perp\bigr) < \Vol_{n-2}\bigl((\partial K_2) \cap u^\perp\bigr)
+  \quad \forall u \in S^{n-1}.
+\end{align*}
+Because $\Vol_{n-1}(\partial C_{n, h}) > \Vol_{n-1}(\partial K_2)$ and $\lambda_p^{n-1} \to 1$, choosing any $p$ large enough that $\lambda_p^{n-1} > \Vol_{n-1}(\partial K_2)/\Vol_{n-1}(\partial C_{n, h})$ ensures that $(\widetilde{K}_1^{(p)}, K_2)$ strictly violates the surface-area Busemann-Petty inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n = 3$, Theorem~\ref{thm:n3} already furnishes a real-analytic strictly convex pair $(K_1, K_2)$ with strictly positive principal curvatures everywhere. For $n \in \{4, 5\}$, Theorem~\ref{thm:n45} gives a strict violation with $K_1 = C_{n, h}$ and the real-analytic strictly convex ellipsoid $K_2 = s_n E_{n, c}$, and Proposition~\ref{prop:smooth} upgrades $K_1$ to $\widetilde{K}_1^{(p)}$. For every $n \ge 6$, Theorem~\ref{thm:cyl-ball} gives a strict violation with $K_1 = C_{n, h_n}$ and the Euclidean ball $K_2 = r_n B_2^n$, and Proposition~\ref{prop:smooth} again upgrades $K_1$ to $\widetilde{K}_1^{(p)}$.
+\end{proof}
+
+\section{Formal Verification and Reproducibility}\label{sec:verify}
+
+All computational and formal components of this work are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/busemann-petty-surface-area} and pass automated continuous integration across five independent verification layers:
+\begin{enumerate}
+  \item \emph{Zero-float exact and interval certification} (\texttt{verify/verify\_zero\_float.py}): self-audited via Python AST to contain zero floating-point literals, zero \texttt{float()} calls, and zero floating-point library imports; certifies Theorems~\ref{thm:cyl-ball}, \ref{thm:n45}, and~\ref{thm:n3} using \texttt{fractions.Fraction} and \texttt{python-flint} (\texttt{arb}/\texttt{acb}) ball arithmetic at 35 decimal digits.
+  \item \emph{Independent 55-digit check} (\texttt{verify/hp\_check.py}): independently recomputes all surface areas, central section areas, convexity minima, and violation margins to 55 decimal digits in \texttt{mpmath}.
+  \item \emph{Adversarial test suite} (\texttt{tests/test\_verification.py}): verified under \texttt{pytest -W error}, including negative controls (ball-versus-ball equality, swapped $n = 3$ bodies, $10\times$ over-perturbed non-convex $n = 3$ gauge, oblate ellipsoid versus ball in $n = 3$, and cylinder versus ball in $n = 5$).
+  \item \emph{Lean 4.36.0 formalization} (\path{lean/BusemannPettySurfaceArea.lean}): \texttt{Init}-only (zero external libraries), compiled with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and every theorem kernel-audited to depend only on the constructive core axioms $\{\texttt{propext}, \texttt{Quot.sound}\}$. It formalizes all nine algebraic pillars:
+  \begin{itemize}\small
+    \item \texttt{gamma\_telescoping\_strict}, \texttt{sqrt\_upper\_bound\_cleared};
+    \item \texttt{radial\_gauge\_curvature\_identity}, \texttt{cylinder\_scaling\_identity};
+    \item \texttt{lemmaB\_lhs\_denominator\_strict}, \texttt{lemmaB\_rhs\_quad\_strict};
+    \item \texttt{lemmaB\_rhs\_contraction\_strict}, \texttt{monotone\_prefactor\_bound};
+    \item \texttt{region1\_poly\_strict\_pos}.
+  \end{itemize}
+  \item \emph{Constant synchronization audit} (\path{verify/verify_paper_constants.py}): verifies digit-for-digit agreement between every rational constant and certified bound appearing in \path{paper/main.tex}, \path{verify/certified_constants.json}, and \path{lean/BusemannPettySurfaceArea.lean}.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{Ball1988}
+K.\ Ball, \emph{Some remarks on the geometry of convex sets}, in Geometric Aspects of Functional Analysis (1986/87), Lecture Notes in Math.\ 1317, Springer, Berlin, 1988, 224-231.
+
+\bibitem{Bourgain1991}
+J.\ Bourgain, \emph{On the Busemann-Petty problem for perturbations of the ball}, Geom.\ Funct.\ Anal.\ 1 (1991), 1-13.
+
+\bibitem{BL2022}
+S.\ Brazitikos and D.\ Liakopoulos, \emph{The Busemann-Petty problem for the surface area}, Trans.\ Amer.\ Math.\ Soc.\ 375 (2022), 7761-7790.
+
+\bibitem{BP1956}
+H.\ Busemann and C.\ M.\ Petty, \emph{Problems on convex bodies}, Math.\ Scand.\ 4 (1956), 88-94.
+
+\bibitem{Gardner1994}
+R.\ J.\ Gardner, \emph{A positive answer to the Busemann-Petty problem in three dimensions}, Ann.\ of Math.\ (2) 140 (1994), 435-447.
+
+\bibitem{Gardner2006}
+R.\ J.\ Gardner, \emph{Geometric Tomography}, 2nd ed., Encyclopedia of Mathematics and its Applications 58, Cambridge University Press, Cambridge, 2006.
+
+\bibitem{GardnerUpdate3}
+R.\ J.\ Gardner, \emph{Geometric Tomography: Update Version 3.0}, online supplement to the 2nd edition, Western Washington University, accessed December 2026.
+
+\bibitem{GKS1999}
+R.\ J.\ Gardner, A.\ Koldobsky, and T.\ Schlumprecht, \emph{An analytic solution to the Busemann-Petty problem on sections of convex bodies}, Ann.\ of Math.\ (2) 149 (1999), 691-703.
+
+\bibitem{Giannopoulos1990}
+A.\ A.\ Giannopoulos, \emph{A note on a problem of H.\ Busemann and C.\ M.\ Petty concerning sections of symmetric convex bodies}, Mathematika 37 (1990), 239-244.
+
+\bibitem{Koldobsky1998}
+A.\ Koldobsky, \emph{Intersection bodies, positive definite distributions, and the Busemann-Petty problem}, Amer.\ J.\ Math.\ 120 (1998), 827-840.
+
+\bibitem{KK2019}
+H.\ K\"onig and A.\ Koldobsky, \emph{On the maximal perimeter of sections of the cube}, Adv.\ Math.\ 346 (2019), 773-804 (arXiv:1806.08659).
+
+\bibitem{LarmanRogers1975}
+D.\ G.\ Larman and C.\ A.\ Rogers, \emph{The existence of a centrally symmetric convex body with central sections that are unexpectedly small}, Mathematika 22 (1975), 164-175.
+
+\bibitem{Papadimitrakis1992}
+M.\ Papadimitrakis, \emph{On the Busemann-Petty problem about convex, centrally symmetric bodies in $\R^n$}, Mathematika 39 (1992), 258-266.
+
+\bibitem{Zhang1994}
+G.\ Zhang, \emph{Intersection bodies and the Busemann-Petty inequalities in $\R^4$}, Ann.\ of Math.\ (2) 140 (1994), 331-346.
+
+\bibitem{Zhang1999}
+G.\ Zhang, \emph{A positive solution to the Busemann-Petty problem in $\R^4$}, Ann.\ of Math.\ (2) 149 (1999), 535-543.
+
+\end{thebibliography}
+
+\end{document}

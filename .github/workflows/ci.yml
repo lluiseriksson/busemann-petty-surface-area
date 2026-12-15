@@ -1,0 +1,72 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-flint mpmath pytest
+
+      - name: Layer (a) Zero-float FLINT-Arb certification
+        run: python verify/verify_zero_float.py
+
+      - name: Layer (b) Independent 55-digit mpmath check
+        run: python verify/hp_check.py
+
+      - name: Paper constant synchronization audit
+        run: python verify/verify_paper_constants.py
+
+      - name: Layer (c) Pytest and adversarial negative controls
+        run: pytest -W error tests/test_verification.py
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Layer (d) Lean 4.36.0 kernel verification and axiom audit
+        run: |
+          lean -DwarningAsError=true lean/BusemannPettySurfaceArea.lean > lean_axioms.txt
+          cat lean_axioms.txt
+          python - <<'PY'
+          import re
+          out = open("lean_axioms.txt", "r", encoding="utf-8").read()
+          lines = [ln.strip() for ln in out.splitlines() if "depends on axioms:" in ln]
+          assert len(lines) == 9, f"Expected 9 audited theorems, found {len(lines)}"
+          allowed = {"propext", "Quot.sound"}
+          for ln in lines:
+              m = re.search(r"\[(.*?)\]", ln)
+              assert m is not None, f"Could not parse axiom list in: {ln}"
+              axs = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              assert axs.issubset(allowed), f"Forbidden axioms in {ln}: {axs - allowed}"
+          print("LEAN_AXIOM_AUDIT_PASS:", len(lines), "theorems")
+          PY
+
+      - name: Layer (e) Compile LaTeX manuscript cleanly
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-science
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory=paper paper/main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory=paper paper/main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory=paper paper/main.tex
+          python - <<'PY'
+          log = open("paper/main.log", "r", encoding="utf-8", errors="ignore").read()
+          bad = [ln for ln in log.splitlines() if ("Overfull" in ln or "Underfull" in ln or "LaTeX Warning" in ln)]
+          assert not bad, "LaTeX warnings found:\n" + "\n".join(bad)
+          print("LATEX_CLEAN_BUILD_PASS")
+          PY
