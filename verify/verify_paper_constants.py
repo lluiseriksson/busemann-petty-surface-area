@@ -69,7 +69,7 @@ def main():
     for val in lean_ints:
         assert val in tex, f"Lean constant {val} missing from paper/main.tex"
 
-    # 6. Cross-check certified subinterval counts and table bounds against JSON
+    # 6. Cross-check certified subinterval counts against JSON
     assert str(cert["n3"]["subintervals_certified"]) in tex, "n=3 subinterval count mismatch"
     assert str(cert["n4_n5"]["4"]["subintervals_certified"]) in tex, "n=4 subinterval count mismatch"
     assert str(cert["n4_n5"]["5"]["subintervals_certified"]) in tex, "n=5 subinterval count mismatch"
@@ -78,21 +78,29 @@ def main():
             f"Sharpness n={n_str} subinterval count mismatch"
         )
 
-    # 7. Cross-check certified Table 1 lower bounds against JSON (every quoted bound must be <= certified LB)
+    # 7. Cross-check ALL 94 dimensions in Appendix Table 4 against JSON
     def parse_arb_mid(s):
-        m = re.match(r"\[([+-]?[0-9.eE+-]+)", s)
+        m = re.match(r"\[?([+-]?[0-9.eE+-]+)", s)
         assert m, f"Cannot parse arb string: {s}"
         return float(m.group(1))
 
-    for n_str, sample in cert["n6_to_99"]["samples"].items():
+    all_dims = cert["n6_to_99"]["all_dims"]
+    assert len(all_dims) == 94
+    for n_str, sample in all_dims.items():
         lb_cert = parse_arb_mid(sample["violation_ratio_lower"])
-        # Find the truncated 6-decimal lower bound in main.tex table
-        m = re.search(rf"\${n_str}\$\s*&\s*[^&]+&\s*\$(1\.\d{{6}})\$", tex)
-        assert m is not None, f"Missing Table 1 entry for n={n_str}"
-        lb_tex = float(m.group(1))
-        assert lb_tex <= lb_cert, f"Table 1 n={n_str}: tex {lb_tex} > certified {lb_cert}"
+        subs = sample["subs"]
+        max_M = sample["max_M"]
+        pat = rf"(?:^|&\s*){n_str}\s*&\s*{subs}\s*&\s*{max_M}\s*&\s*(\$>1\$|1\.\d{{6}})"
+        m = re.search(pat, tex, flags=re.MULTILINE)
+        assert m is not None, f"Missing/mismatched Table 4 entry for n={n_str} (subs={subs}, M={max_M})"
+        tok = m.group(1)
+        if tok == "$>1$":
+            assert lb_cert > 1.0, f"n={n_str} not > 1"
+        else:
+            lb_tex = float(tok)
+            assert lb_tex <= lb_cert, f"Table 4 n={n_str}: tex {lb_tex} > certified {lb_cert}"
 
-    print("PAPER_CONSTANTS_SYNC_PASS: all rational, Lean, and certified bounds match!")
+    print("PAPER_CONSTANTS_SYNC_PASS: all 94 dimensions, rational, Lean, and certified bounds match!")
 
 
 if __name__ == "__main__":

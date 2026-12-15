@@ -36,6 +36,7 @@ def test_certified_constants_json():
         data = json.load(f)
 
     assert data["ast_zero_float"] == [0, 0, 0]
+    assert data["zero_acb_pure_real"] is True
     assert data["n6_to_99"]["all_94_dimensions_certified"] is True
     assert data["tail_n_ge_100"]["N0"] == 100
     assert data["tail_n_ge_100"]["c0"] == "48/25"
@@ -71,22 +72,24 @@ def test_tail_n100_direct_and_bernstein():
 def test_negative_control_ball_vs_ball_equality():
     """Adversarial control: Euclidean ball (c = 1) vs itself gives exact equality (ratio = 1)."""
     for n in (3, 4, 5, 6):
-        S_ell = vzf.ell_S_arb(n, arb(1))
+        S_ell = vzf.ell_S_arb(n, arb(1), M=128)
         sig_nm1 = vzf.arb_sigma(n - 1)
-        assert abs(S_ell / sig_nm1 - arb(1)) < arb(10) ** (-20)
+        assert (S_ell / sig_nm1).overlaps(arb(1))
+        assert abs(S_ell / sig_nm1 - arb(1)) < arb(10) ** (-3)
         for s_q in (Fraction(0, 1), Fraction(1, 2), Fraction(1, 1)):
-            A_sec = vzf.ell_sec_arb(n, arb(1), vzf.q_to_arb(s_q))
+            A_sec = vzf.ell_sec_arb(n, arb(1), vzf.q_to_arb(s_q), M=128)
             sig_nm2 = vzf.arb_sigma(n - 2)
-            assert abs(A_sec / sig_nm2 - arb(1)) < arb(10) ** (-20)
+            assert (A_sec / sig_nm2).overlaps(arb(1))
+            assert abs(A_sec / sig_nm2 - arb(1)) < arb(10) ** (-3)
 
 
 def test_negative_control_swapped_n3_fails():
     """Adversarial control: swapping K_1 <-> K_2 in n = 3 reverses both strict inequalities."""
-    S1 = vzf.n3_surface_area(False)
-    S2 = vzf.n3_surface_area(True)
-    assert vzf.arb_lt(S2 - S1, arb(0))
+    diff_S = vzf.n3_surface_area_diff_arb(M=2048)
+    assert vzf.arb_gt(diff_S, arb(0))
+    assert vzf.arb_lt(-diff_S, arb(0))
     for s_q in (Fraction(0, 1), Fraction(1, 4), Fraction(1, 2), Fraction(1, 1)):
-        D = vzf.n3_section_diff_at_s(vzf.q_to_arb(s_q))
+        D = vzf.n3_section_diff_at_s(vzf.q_to_arb(s_q), M=256)
         assert vzf.arb_gt(D, arb(0))
         assert vzf.arb_lt(-D, arb(0))
 
@@ -121,8 +124,9 @@ def test_negative_control_oblate_ellipsoid_vs_ball_n3():
         c = vzf.q_to_arb(c_q)
         S_norm = vzf.ell_S_arb(3, c) / sig2
         # Equatorial section (theta = 0, s = 0) is unit circle of perimeter 2*pi -> A_norm = 1
-        A_eq_norm = vzf.ell_sec_arb(3, c, arb(0)) / sig1
-        assert abs(A_eq_norm - arb(1)) < arb(10) ** (-20)
+        A_eq_norm = vzf.ell_sec_arb(3, c, arb(0), M=128) / sig1
+        assert A_eq_norm.overlaps(arb(1))
+        assert abs(A_eq_norm - arb(1)) < arb(10) ** (-3)
         assert vzf.arb_lt(S_norm, arb(1)), "Oblate ellipsoid has smaller area than unit sphere"
 
 
@@ -135,7 +139,7 @@ def test_negative_control_cylinder_vs_ball_n5_fails():
         S_norm = vzf.cyl_S_arb(5, h) / sig4
         best_A = arb(1)
         for t_q in (Fraction(0, 1), Fraction(1, 2), Fraction(4, 5), Fraction(1, 1)):
-            A_val = vzf.cyl_sec_regime2_arb(5, h, vzf.q_to_arb(t_q)) / sig3
+            A_val = vzf.cyl_sec_witness_lower_arb(5, h, t_q, M=256) / sig3
             if vzf.arb_gt(A_val, best_A):
                 best_A = A_val
         ratio = S_norm / (best_A ** (arb(4) / arb(3)))

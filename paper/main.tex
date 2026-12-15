@@ -18,6 +18,7 @@
 \newcommand{\Vol}{\operatorname{Vol}}
 \newcommand{\Area}{\operatorname{Area}}
 \newcommand{\Per}{\operatorname{Per}}
+\newcommand{\Vrat}{\mathcal{V}}
 
 \title{Complete Negative Resolution of the Busemann-Petty Problem for Surface Area in All Dimensions $n \ge 3$}
 \author{Lluis Eriksson}
@@ -29,14 +30,14 @@
 \begin{abstract}
 The Busemann-Petty problem for surface area asks whether, for origin-symmetric convex bodies $K_1, K_2 \subset \R^n$ ($n \ge 3$), the central section boundary inequalities $\Vol_{n-2}((\partial K_1) \cap u^\perp) \le \Vol_{n-2}((\partial K_2) \cap u^\perp)$ for all $u \in S^{n-1}$ imply $\Vol_{n-1}(\partial K_1) \le \Vol_{n-1}(\partial K_2)$. K\"onig and Koldobsky (Adv.\ Math.\ 346, 2019) proved that the answer is negative for $n \ge 14$ by comparing the unit cube to a Euclidean ball, leaving all low dimensions $3 \le n \le 13$ open. We prove that the answer is negative in every dimension $n \ge 3$, using real-analytic strictly convex origin-symmetric bodies of revolution with strictly positive Gaussian curvature everywhere. Thus, in sharp contrast to the classical volume Busemann-Petty problem (affirmative for $n \le 4$ and negative for $n \ge 5$), no affirmative dimension $n \ge 3$ exists for surface area.
 
-Our proof establishes three complementary structural theorems: (i) for right circular cylinders versus Euclidean balls, the exact threshold dimension is $n = 6$, with a negative answer for every $n \ge 6$ (proved by a uniform elementary analytic argument with a degree-4 Bernstein positivity certificate and a telescoping Gamma-ratio bound for all $n \ge 100$, combined with zero-float FLINT-Arb interval certification for $6 \le n \le 99$) and a rigorous impossibility proof for all cylinder heights $h > 0$ when $n \in \{3, 4, 5\}$; (ii) in dimensions $n = 4$ and $n = 5$, explicit right circular cylinders versus scaled oblate ellipsoids strictly violate the surface-area Busemann-Petty inequality; and (iii) in dimension $n = 3$, an explicit real-analytic strictly convex radial-gauge pair $(K_1, K_2)$ breaks the inequality by exploiting the decoupling between ambient mean curvature and planar section perimeter. An elementary four-line real-analytic approximation via $L^{2p}$-cylinders and Cauchy's surface area monotonicity upgrades all counterexamples in dimensions $n \ge 4$ to strictly convex real-analytic bodies of revolution. All algebraic identities and Bernstein bounds are kernel-checked in Lean 4.36.0 (\texttt{Init}-only), and all finite-range interval certifications are verified with zero floating-point arithmetic via FLINT-Arb and cross-checked to 55 decimal digits in \texttt{mpmath}.
+Our proof combines a completely analytic asymptotic construction with rigorous computer-assisted pure-real interval certification in low dimensions: (i) for right circular cylinders versus Euclidean balls, the exact threshold dimension (covering both orientations) is $n = 6$, with a negative answer for every $n \ge 6$ proved purely analytically for all $n \ge 100$ (via a degree-4 Bernstein positivity certificate and a telescoping Gamma-ratio bound) and certified by pure-real monotone Riemann sums in FLINT-Arb for $6 \le n \le 99$, together with an impossibility proof for all cylinder heights $h > 0$ in $n \in \{3, 4, 5\}$ (purely analytic for the reverse orientation and both tails, and real-interval certified on $h \in [2/5, 3]$); (ii) in dimensions $n = 4$ and $n = 5$, explicit right circular cylinders versus scaled oblate ellipsoids strictly violate the inequality; and (iii) in dimension $n = 3$, an explicit real-analytic strictly convex radial-gauge pair $(K_1, K_2)$ breaks the inequality by exploiting the decoupling between ambient mean curvature and planar section perimeter. A short real-analytic smoothing via $L^{2p}$-cylinders and surface-area monotonicity under inclusion upgrades all counterexamples in $n \ge 4$ to strictly convex real-analytic bodies of revolution. Every computational certificate uses strictly zero floating-point and zero complex arithmetic (no \texttt{acb.integral} and zero complex branch-cut risk), relying exclusively on elementary monotone Riemann sums and the real composite midpoint rule with exact second-derivative remainders in \texttt{flint.arb}, cross-checked to 55 decimal digits in \texttt{mpmath}; the nine underlying integer and polynomial identities are kernel-checked in Lean 4.36.0 (\texttt{Init}-only).
 \end{abstract}
 
 \section{Introduction and Main Results}
 
-The classical Busemann-Petty problem \cite{BP1956} asked whether origin-symmetric convex bodies $K_1, K_2 \subset \R^n$ satisfying $\Vol_{n-1}(K_1 \cap u^\perp) \le \Vol_{n-1}(K_2 \cap u^\perp)$ for every $u \in S^{n-1}$ must satisfy $\Vol_n(K_1) \le \Vol_n(K_2)$. After four decades of landmark contributions \cite{LarmanRogers1975,Ball1988,Giannopoulos1990,Bourgain1991,Papadimitrakis1992,Gardner1994,Zhang1994,Koldobsky1998,Zhang1999,GKS1999}, the problem was completely resolved through its characterization in terms of intersection bodies: the answer is affirmative if and only if $n \le 4$, and negative for every $n \ge 5$.
+The classical Busemann-Petty problem \cite{BP1956} asked whether origin-symmetric convex bodies $K_1, K_2 \subset \R^n$ satisfying $\Vol_{n-1}(K_1 \cap u^\perp) \le \Vol_{n-1}(K_2 \cap u^\perp)$ for every $u \in S^{n-1}$ must satisfy $\Vol_n(K_1) \le \Vol_n(K_2)$. Following Lutwak's characterization via intersection bodies \cite{Lutwak1988} and landmark contributions in both negative and positive directions \cite{LarmanRogers1975,Ball1988,Giannopoulos1990,Bourgain1991,Papadimitrakis1992,Gardner1994,Koldobsky1998,Zhang1999,GKS1999} (noting that an earlier claimed negative answer in $\R^4$ \cite{Zhang1994} contained an error later corrected to an affirmative resolution in \cite{Zhang1999}), the volume problem was completely settled: the answer is affirmative if and only if $n \le 4$, and negative for every $n \ge 5$.
 
-In \cite{KK2019}, K\"onig and Koldobsky introduced and studied the direct surface-area analogue of the Busemann-Petty problem (see also R.\ J.\ Gardner \cite{Gardner2006,GardnerUpdate3} alongside Problem 7.6, and Brazitikos and Liakopoulos \cite{BL2022} for isomorphic stability bounds):
+In \cite{KK2019}, K\"onig and Koldobsky posed and studied the direct surface-area analogue of the Busemann-Petty problem (see also R.\ J.\ Gardner \cite{Gardner2006,GardnerUpdate3} in the discussion of Problem 7.6, and Brazitikos and Liakopoulos \cite{BL2022} for isomorphic and slicing versions for surface area):
 
 \medskip
 \noindent\textbf{Busemann-Petty Problem for Surface Area.}
@@ -50,9 +51,9 @@ In \cite{KK2019}, K\"onig and Koldobsky introduced and studied the direct surfac
   \Vol_{n-1}(\partial K_1) \le \Vol_{n-1}(\partial K_2)\,?
 \end{equation}
 
-Note that in dimension $n = 2$, $(\partial K) \cap u^\perp$ consists of two antipodal points, so $\Vol_0((\partial K) \cap u^\perp) = 2$ identically for every origin-symmetric convex body $K \subset \R^2$; hence $n = 3$ is the lowest meaningful dimension, where \eqref{eq:sbp-hyp} compares the perimeters of central planar sections and \eqref{eq:sbp-concl} compares surface areas.
+Note that in dimension $n = 2$, $(\partial K) \cap u^\perp$ consists of two antipodal points, so $\Vol_0((\partial K) \cap u^\perp) = 2$ identically for every origin-symmetric convex body $K \subset \R^2$; hence $n = 3$ is the lowest meaningful dimension, where \eqref{eq:sbp-hyp} compares the perimeters of central planar sections and \eqref{eq:sbp-concl} compares surface areas. Also, for any convex body $K$ containing the origin in its interior, $(\partial K) \cap u^\perp$ coincides with the relative boundary of the $(n-1)$-dimensional convex body $K \cap u^\perp$ inside $u^\perp$.
 
-By computing and bounding the maximal central section boundary area of the unit cube $[-1/2, 1/2]^n$ and comparing it with a Euclidean ball, K\"onig and Koldobsky \cite{KK2019} proved that the answer is negative for all $n \ge 14$, leaving the entire low-dimensional range $3 \le n \le 13$ open. In this paper we settle all remaining dimensions and resolve the problem completely.
+By bounding the maximal central section boundary area of the unit cube $[-1/2, 1/2]^n$ and comparing it with a Euclidean ball, K\"onig and Koldobsky \cite{KK2019} proved that the answer is negative for all $n \ge 14$, leaving the entire low-dimensional range $3 \le n \le 13$ open. In this paper we settle all remaining dimensions and resolve the problem completely.
 
 \begin{theorem}[Complete Negative Resolution in All Dimensions $n \ge 3$]\label{thm:main}
 For every integer $n \ge 3$, the Busemann-Petty problem for surface area has a negative answer. More precisely, for every $n \ge 3$, there exist origin-symmetric, real-analytic ($C^\omega$), strictly convex bodies of revolution $K_1, K_2 \subset \R^n$ with strictly positive Gaussian curvature at every boundary point such that
@@ -66,9 +67,23 @@ while
 \]
 \end{theorem}
 
-Theorem~\ref{thm:main} reveals a striking geometric divergence between volume and surface area: whereas the classical volume Busemann-Petty problem transitions from affirmative to negative between $n = 4$ and $n = 5$, its surface-area counterpart fails in every dimension $n \ge 3$.
+Theorem~\ref{thm:main} reveals a striking geometric divergence between volume and surface area: whereas the classical volume Busemann-Petty problem transitions from affirmative to negative between $n = 4$ and $n = 5$, its surface-area counterpart fails in every dimension $n \ge 3$. The proof for all $n \ge 100$ is completely analytic; the low-dimensional range $3 \le n \le 99$ (and the compact middle height range of the sharpness converse below) is proved via rigorous computer-assisted pure-real interval certificates detailed in Sections~\ref{sec:cyl-ball} to~\ref{sec:low-dim} and Appendix~\ref{app:certs}.
 
-Our proof proceeds through three explicit geometric constructions that also identify the exact dimensional thresholds of the simplest rotationally symmetric test families. Denote by $\omega_k = \pi^{k/2}/\Gamma(k/2 + 1)$ the $k$-dimensional volume of the Euclidean unit ball $B_2^k \subset \R^k$, and by $\sigma_{k-1} = k\omega_k$ the $(k-1)$-dimensional surface area of the unit sphere $S^{k-1}$. For $h > 0$, let
+To formulate scaling-invariant criteria cleanly, for any pair of origin-symmetric convex bodies $(K_1, K_2)$ in $\R^n$ ($n \ge 3$) we define the \emph{violation ratio}
+\begin{equation}\label{eq:viol-ratio-def}
+  \Vrat(K_1, K_2) :=
+  \frac{\Vol_{n-1}(\partial K_1) / \Vol_{n-1}(\partial K_2)}
+       {\left(\max_{u \in S^{n-1}} \dfrac{\Vol_{n-2}((\partial K_1) \cap u^\perp)}{\Vol_{n-2}((\partial K_2) \cap u^\perp)}\right)^{\frac{n-1}{n-2}}}.
+\end{equation}
+Because $\Vol_{n-1}(\partial(s K_2)) = s^{n-1}\Vol_{n-1}(\partial K_2)$ and $\Vol_{n-2}((\partial(s K_2)) \cap u^\perp) = s^{n-2}\Vol_{n-2}((\partial K_2) \cap u^\perp)$, there exists a scaling factor $s > 0$ such that $(K_1, s K_2)$ strictly violates \eqref{eq:sbp-hyp} and \eqref{eq:sbp-concl} if and only if $\Vrat(K_1, K_2) > 1$, in which case every $s$ in the nonempty open interval
+\[
+  \left(\max_{u \in S^{n-1}} \frac{\Vol_{n-2}((\partial K_1) \cap u^\perp)}{\Vol_{n-2}((\partial K_2) \cap u^\perp)}\right)^{\frac{1}{n-2}}
+  < s <
+  \left(\frac{\Vol_{n-1}(\partial K_1)}{\Vol_{n-1}(\partial K_2)}\right)^{\frac{1}{n-1}}
+\]
+yields a strict counterexample.
+
+Denote by $\omega_k = \pi^{k/2}/\Gamma(k/2 + 1)$ the $k$-dimensional volume of the Euclidean unit ball $B_2^k \subset \R^k$, and by $\sigma_{k-1} = k\omega_k$ the $(k-1)$-dimensional surface area of the unit sphere $S^{k-1}$. For $h > 0$, let
 \[
   C_{n, h} := B_2^{n-1} \times [-h, h] \subset \R^n
 \]
@@ -79,42 +94,27 @@ be the right circular cylinder of unit radius and half-height $h$, and for $0 < 
 be the oblate ellipsoid of revolution with equatorial radius $1$ and polar semi-axis $c$.
 
 \begin{theorem}[Exact Sharp Cylinder-versus-Ball Threshold at $n = 6$]\label{thm:cyl-ball}
-For every integer $n \ge 6$, there exist an explicit half-height $h_n > 0$ and radius $r_n > 0$ such that the cylinder $K_1 = C_{n, h_n}$ and Euclidean ball $K_2 = r_n B_2^n$ strictly violate the surface-area Busemann-Petty inequality:
-\[
-  \max_{u \in S^{n-1}} \frac{\Vol_{n-2}\bigl((\partial C_{n, h_n}) \cap u^\perp\bigr)}{\sigma_{n-2}}
-  < r_n^{n-2}
-  \quad \text{and} \quad
-  \frac{\Vol_{n-1}(\partial C_{n, h_n})}{\sigma_{n-1}}
-  > r_n^{n-1}.
-\]
-In particular, for every $n \ge 100$ this holds with the explicit formula
+For every integer $n \ge 6$, there exist an explicit half-height $h_n > 0$ and a radius $r_n > 0$ (lying in an explicit nonempty open interval) such that $K_1 = C_{n, h_n}$ and $K_2 = r_n B_2^n$ strictly violate the surface-area Busemann-Petty inequality, i.e., $\Vrat(C_{n, h_n}, B_2^n) > 1$. In particular, for every $n \ge 100$ this holds purely analytically with
 \[
   h_n = \frac{\frac{48}{25}\sqrt{n} - 1}{n - 1}.
 \]
-Conversely, the threshold $n = 6$ is sharp for cylinder-versus-ball pairs: for every $n \in \{3, 4, 5\}$ and every $h > 0$,
+Conversely, the threshold $n = 6$ is sharp for cylinder-versus-ball pairs in both orientations: for every $n \in \{3, 4, 5\}$ and every $h > 0$,
 \[
-  \frac{\Vol_{n-1}(\partial C_{n, h})}{\sigma_{n-1}}
-  < \left(\max_{u \in S^{n-1}} \frac{\Vol_{n-2}\bigl((\partial C_{n, h}) \cap u^\perp\bigr)}{\sigma_{n-2}}\right)^{\frac{n-1}{n-2}},
+  \Vrat(C_{n, h}, B_2^n) < 1 \qquad \text{and} \qquad \Vrat(B_2^n, C_{n, h}) < 1,
 \]
-so no pair $(C_{n, h}, r B_2^n)$ can violate the surface-area Busemann-Petty inequality in dimensions $3, 4, 5$.
+so neither $(C_{n, h}, r B_2^n)$ nor $(r B_2^n, C_{n, h})$ can violate the surface-area Busemann-Petty inequality for any $r > 0$ when $n \in \{3, 4, 5\}$.
 \end{theorem}
 
-Theorem~\ref{thm:cyl-ball} lowers the K\"onig-Koldobsky threshold from $n = 14$ down to $n = 6$ while proving that Euclidean balls cannot serve as $K_2$ against cylinders in $n \in \{3, 4, 5\}$. Replacing the ball by an oblate ellipsoid breaks $n = 4$ and $n = 5$ immediately.
+Theorem~\ref{thm:cyl-ball} lowers the K\"onig-Koldobsky threshold from $n = 14$ down to $n = 6$ (using cylinders rather than cubes, which were not tested in \cite{KK2019}) while proving that Euclidean balls cannot form a violating pair with cylinders in $n \in \{3, 4, 5\}$. Replacing the ball by an oblate ellipsoid breaks $n = 4$ and $n = 5$ with macroscopic certified margins.
 
 \begin{theorem}[Explicit Counterexamples in $n = 4$ and $n = 5$]\label{thm:n45}
-Let $(n, h, c)$ be either $(4, 1/5, 2/5)$ or $(5, 1/10, 1/4)$. Then there exists a scaling factor $s_n > 0$ such that $K_1 = C_{n, h}$ and $K_2 = s_n E_{n, c}$ strictly violate the surface-area Busemann-Petty inequality. Specifically:
+Let $(n, h, c)$ be either $(4, 1/5, 2/5)$ or $(5, 1/10, 1/4)$. Then $K_1 = C_{n, h}$ and $K_2 = s_n E_{n, c}$ strictly violate the surface-area Busemann-Petty inequality for every $s_n$ in the certified open intervals below:
 \begin{align*}
-  n = 4:\quad s_4 \in (1.050279,\; 1.050322),\quad &
-    \frac{\Vol_3(\partial C_{4, 1/5}) / \Vol_3(\partial E_{4, 2/5})}
-         {\bigl(\max_{u \in S^3} \frac{\Vol_2((\partial C_{4, 1/5}) \cap u^\perp)}{\Vol_2((\partial E_{4, 2/5}) \cap u^\perp)}\bigr)^{3/2}}
-    > 1.000124, \\
-  n = 5:\quad s_5 \in (1.031307,\; 1.031326),\quad &
-    \frac{\Vol_4(\partial C_{5, 1/10}) / \Vol_4(\partial E_{5, 1/4})}
-         {\bigl(\max_{u \in S^4} \frac{\Vol_3((\partial C_{5, 1/10}) \cap u^\perp)}{\Vol_3((\partial E_{5, 1/4}) \cap u^\perp)}\bigr)^{4/3}}
-    > 1.000078.
+  n = 4:\quad & s_4 \in (1.049259,\; 1.050322), \qquad \Vrat(C_{4, 1/5}, E_{4, 2/5}) > 1.00304, \\
+  n = 5:\quad & s_5 \in (1.030925,\; 1.031325), \qquad \Vrat(C_{5, 1/10}, E_{5, 1/4}) > 1.00155.
 \end{align*}
 \end{theorem}
-The exact violation ratios to 55 digits are $1.00527833\ldots$ for $n = 4$ and $1.00277218\ldots$ for $n = 5$; the certified lower bounds above account for interval overestimation on the adaptive cover.
+The exact violation ratios to 55 digits are $1.00527833\ldots$ for $n = 4$ and $1.00277218\ldots$ for $n = 5$.
 
 In dimension $n = 3$, even cylinders against oblate ellipsoids fail to produce a counterexample, and a genuinely different mechanism is needed. As explained in Remark~\ref{rem:mean-curvature}, perturbing a smooth body $K_1$ with sharply concentrated meridian curvature near its equatorial rim decouples the first variation of surface area (weighted by ambient mean curvature) from the first variation of central section perimeters (weighted by planar section curvature). Implementing this mechanism yields a completely explicit real-analytic pair in $\R^3$.
 
@@ -130,13 +130,13 @@ where $T_m(\cos\alpha) = \cos(m\alpha)$ is the $m$-th Chebyshev polynomial of th
 \end{equation}
 Let $K_i := \{x = (x_1, x_2, x_3) \in \R^3 : |x|\,G_i(x_3^2 / |x|^2) \le 1\}$ for $i \in \{1, 2\}$. Then:
 \begin{enumerate}
-  \item $K_1$ and $K_2$ are origin-symmetric, real-analytic ($C^\omega$) bodies of revolution in $\R^3$ with strictly positive principal curvatures everywhere on $\partial K_1$ and $\partial K_2$ (with $g_i''(\phi) + g_i(\phi) > 0.033$ for $i = 1$ and $> 0.035$ for $i = 2$, where $g_i(\phi) = G_i(\cos^2\phi)$).
-  \item $\Area(\partial K_1) - \Area(\partial K_2) = 9.02395946075682\ldots \times 10^{-6} > 0$.
-  \item $\Per\bigl((\partial K_2) \cap u^\perp\bigr) - \Per\bigl((\partial K_1) \cap u^\perp\bigr) > 7.934 \times 10^{-8} > 0$ for every $u \in S^2$.
+  \item $K_1$ and $K_2$ are origin-symmetric, real-analytic ($C^\omega$) bodies of revolution in $\R^3$ with strictly positive principal curvatures everywhere on $\partial K_1$ and $\partial K_2$ (with $g_i''(\phi) + g_i(\phi) > 0.0333$ for $i = 1$ and $> 0.0355$ for $i = 2$, where $g_i(\phi) = G_i(\cos^2\phi)$).
+  \item $\Area(\partial K_1) - \Area(\partial K_2) = 9.02 \times 10^{-6} \pm 5.50 \times 10^{-9} > 0$ (55-digit value $9.02395946\ldots \times 10^{-6}$).
+  \item $\Per\bigl((\partial K_2) \cap u^\perp\bigr) - \Per\bigl((\partial K_1) \cap u^\perp\bigr) > 3.35 \times 10^{-9} > 0$ for every $u \in S^2$ (55-digit minimum $3.101601\ldots \times 10^{-6}$).
 \end{enumerate}
 \end{theorem}
 
-Finally, an elementary monotone real-analytic approximation upgrades Theorems~\ref{thm:cyl-ball} and~\ref{thm:n45} to real-analytic strictly convex bodies of revolution, completing Theorem~\ref{thm:main}.
+Finally, a short monotone real-analytic approximation upgrades Theorems~\ref{thm:cyl-ball} and~\ref{thm:n45} to real-analytic strictly convex bodies of revolution, completing Theorem~\ref{thm:main}.
 
 \begin{proposition}[Monotone Real-Analytic Smoothing for $n \ge 4$]\label{prop:smooth}
 Let $n \ge 4$ and $h > 0$. Suppose $K_2 \subset \R^n$ is a real-analytic strictly convex origin-symmetric body of revolution such that $(C_{n, h}, K_2)$ strictly violates the surface-area Busemann-Petty inequality, meaning $\Vol_{n-1}(\partial C_{n, h}) > \Vol_{n-1}(\partial K_2)$ and $\Vol_{n-2}((\partial C_{n, h}) \cap u^\perp) < \Vol_{n-2}((\partial K_2) \cap u^\perp)$ for all $u \in S^{n-1}$. For each integer $p \ge 1$, define the norm
@@ -180,7 +180,7 @@ and its central section boundary area $A_{n, h}(\theta) := \Vol_{n-2}((\partial 
 \end{proposition}
 
 \begin{proof}
-Equation \eqref{eq:cyl-S} follows from summing the two flat caps $B_2^{n-1} \times \{\pm h\}$ (total area $2\omega_{n-1}$) and the lateral cylinder $S^{n-2} \times [-h, h]$ (area $2h\sigma_{n-2} = 2(n-1)h\omega_{n-1}$).
+Equation \eqref{eq:cyl-S} sums the two flat caps $B_2^{n-1} \times \{\pm h\}$ (total area $2\omega_{n-1}$) and the lateral cylinder $S^{n-2} \times [-h, h]$ (area $2h\sigma_{n-2} = 2(n-1)h\omega_{n-1}$).
 
 In coordinates \eqref{eq:section-coords}, $x \in C_{n, h} \cap u_\theta^\perp$ if and only if
 \[
@@ -235,11 +235,11 @@ Let $G \in C^\omega([0, 1])$ be strictly positive, set $g(\phi) := G(\cos^2\phi)
 \end{proposition}
 
 \begin{proof}
-Since $x_3^2/|x|^2$ is real-analytic on $\R^3 \setminus \{0\}$ and $G$ is real-analytic and positive on a neighborhood of $[0, 1]$, the boundary $\partial K = \{|x|\,G(x_3^2/|x|^2) = 1\}$ is a real-analytic surface of revolution. By the radial-to-gauge identity (formally verified in Lean 4 as \texttt{radial\_gauge\_curvature\_identity}), substituting $\rho = 1/g$, $\rho' = -g'/g^2$, and $\rho'' = (-g''g + 2(g')^2)/g^3$ gives
+Since $x_3^2/|x|^2$ is real-analytic on $\R^3 \setminus \{0\}$ and $G$ is real-analytic and positive on a neighborhood of $[0, 1]$, the function $F(x) = |x|\,G(x_3^2/|x|^2)$ satisfies $\langle \nabla F(x), x \rangle = F(x) = 1 \ne 0$ on $\partial K = \{F = 1\}$, so $\partial K$ is a compact connected real-analytic surface of revolution. Substituting $\rho = 1/g$, $\rho' = -g'/g^2$, and $\rho'' = (-g''g + 2(g')^2)/g^3$ into $\rho^2 + 2(\rho')^2 - \rho\rho''$ gives
 \[
-  \rho^2 + 2(\rho')^2 - \rho\rho'' = \frac{g + g''}{g^3}.
+  \rho^2 + 2(\rho')^2 - \rho\rho'' = \frac{g + g''}{g^3}
 \]
-Hence the meridian principal curvature of $\partial K$ is
+(whose underlying polynomial identity in formal variables $g, g', g''$ is verified in Lean 4 as \texttt{radial\_gauge\_curvature\_identity}). Hence the meridian principal curvature of $\partial K$ is
 \[
   \kappa_1(\phi) = \frac{\rho^2 + 2(\rho')^2 - \rho\rho''}{(\rho^2 + (\rho')^2)^{3/2}}
   = \frac{g(\phi)^3\bigl(g(\phi) + g''(\phi)\bigr)}{\bigl(g(\phi)^2 + g'(\phi)^2\bigr)^{3/2}} > 0
@@ -255,7 +255,7 @@ Because $g(\phi) = G(\cos^2\phi)$ is even around $\phi = 0$, we have $g'(0) = 0$
 \[
   q'(\phi) = \bigl(g(\phi) + g''(\phi)\bigr)\cos\phi > 0 \qquad \text{for all } \phi \in [0, \pi/2).
 \]
-Consequently $q(\phi) = \int_0^\phi (g(t) + g''(t))\cos t\,dt > 0$ for all $\phi \in (0, \pi/2]$, and by L'Hopital's rule $\lim_{\phi \to 0^+} q(\phi)/\sin\phi = q'(0) = g(0) + g''(0) > 0$. By symmetry $g(\pi - \phi) = g(\phi)$, both principal curvatures $\kappa_1, \kappa_2$ are strictly positive everywhere on $\partial K$, proving strict convexity.
+Consequently $q(\phi) = \int_0^\phi (g(t) + g''(t))\cos t\,dt > 0$ for all $\phi \in (0, \pi/2]$, and by L'H\^opital's rule $\lim_{\phi \to 0^+} q(\phi)/\sin\phi = q'(0) = g(0) + g''(0) > 0$. By symmetry $g(\pi - \phi) = g(\phi)$, both principal curvatures $\kappa_1, \kappa_2$ (and hence the Gaussian curvature $\kappa_1\kappa_2$) are strictly positive everywhere on $\partial K$. By Hadamard's theorem on ovaloids, $\partial K$ bounds a strictly convex body $K$.
 
 For \eqref{eq:n3-area}, the surface area of revolution is
 \[
@@ -267,7 +267,7 @@ Substituting $x = \cos\phi \in [0, 1]$ gives $g(\phi) = G(x^2)$ and $g'(\phi) = 
 
 \section{\texorpdfstring{Proof of Theorem~\ref{thm:cyl-ball}: Sharp Cylinder-versus-Ball Threshold at $n = 6$}{Proof of Theorem 1.2: Sharp Cylinder-versus-Ball Threshold at n = 6}}\label{sec:cyl-ball}
 
-We split the proof of Theorem~\ref{thm:cyl-ball} into three parts: (i) a completely elementary uniform analytic proof for all $n \ge 100$, (ii) a zero-float FLINT-Arb certification for $6 \le n \le 99$, and (iii) the sharpness proof showing impossibility for all $h > 0$ in $n \in \{3, 4, 5\}$.
+We split the proof of Theorem~\ref{thm:cyl-ball} into three parts: (i) a completely elementary uniform analytic proof for all $n \ge 100$, (ii) a pure-real monotone Riemann-sum certification in FLINT-Arb for $6 \le n \le 99$, and (iii) the sharpness proof ruling out both orientations $(C_{n, h}, r B_2^n)$ and $(r B_2^n, C_{n, h})$ for all $h > 0$ in $n \in \{3, 4, 5\}$.
 
 \subsection{\texorpdfstring{Uniform Analytic Proof for All $n \ge 100$}{Uniform Analytic Proof for All n >= 100}}
 
@@ -368,7 +368,7 @@ with all five Bernstein coefficients strictly positive:
   B_3 &= 54656127791437046473, \\
   B_4 &= 28295090370137813392.
 \end{align*}
-Since $\binom{4}{k}\tau^k(1-\tau)^{4-k} \ge 0$ and $\sum_{k=0}^4 \binom{4}{k}\tau^k(1-\tau)^{4-k} = 1$, we have $P(\tau) \ge B_4 > 0$ for every $\tau \in [0, 1]$. Hence $R(x) \le -B_4/D < -0.007478 < 0$ for all $x \in [0, 81/25]$, proving $F_n(t) < F_n(0)$ throughout Region~I.
+Since $\binom{4}{k}\tau^k(1-\tau)^{4-k} \ge 0$ and $\sum_{k=0}^4 \binom{4}{k}\tau^k(1-\tau)^{4-k} = 1$, we have $P(\tau) \ge B_4 > 0$ for every $\tau \in [0, 1]$. Hence $R(x) \le -B_4/D = -0.0074779957\ldots < -0.0074779 < 0$ for all $x \in [0, 81/25]$, proving $F_n(t) < F_n(0)$ throughout Region~I.
 
 \medskip
 \noindent\textbf{Region II ($\alpha/\sqrt{n} \le t \le 1$).}
@@ -386,14 +386,14 @@ The factor $t$ cancels identically, and since $\frac{(n-2)^2}{n(n-4)} = 1 + \fra
   \frac{F_n(0)}{\sqrt{n}} = \frac{c_0\sqrt{n} - h_n}{\sqrt{n}} = c_0 - \frac{h_n}{\sqrt{n}} > c_0 - \frac{c_0}{n} \ge c_0 - \frac{c_0}{100}.
 \]
 Combining these three bounds gives, for all $n \ge 100$ and all $t \in [\alpha/\sqrt{n}, 1]$,
-\[
+\begin{align*}
   \frac{F_n(t) - F_n(0)}{\sqrt{n}}
-  < \frac{1}{10}e^{-\frac{98}{200}\left(\frac{9}{5}\right)^2}
+  &< \frac{1}{10}e^{-\frac{98}{200}\left(\frac{9}{5}\right)^2}
     + \frac{98}{\sqrt{9600}}\sqrt{\frac{\pi}{2}}\sqrt{1 + \left(\frac{16}{15}\right)^2}
-    - \frac{99}{100}\cdot\frac{48}{25}
-  < -0.04748 < 0,
-\]
-certified rigorously by FLINT-Arb. This completes the proof of Lemma~\ref{lem:vert-max}.
+    - \frac{99}{100}\cdot\frac{48}{25} \\
+  &= -0.047497\ldots < -0.04748 < 0.
+\end{align*}
+This completes the proof of Lemma~\ref{lem:vert-max}.
 \end{proof}
 
 \begin{lemma}[Telescoping Gamma Bound and Strict Violation for All $n \ge 100$]\label{lem:tail-viol}
@@ -471,64 +471,99 @@ shows $\bigl(1 + \frac{4}{5m}\bigr)\bigl(1 - \frac{91}{96m}\bigr) < 1$ for every
 with a uniform positive margin exceeding $0.016858$.
 \end{proof}
 
-Combining Lemmas~\ref{lem:vert-max} and~\ref{lem:tail-viol} proves Theorem~\ref{thm:cyl-ball} for all $n \ge 100$: choosing any $r_n$ strictly between $(A_{n, h_n}(\pi/2)/\sigma_{n-2})^{1/(n-2)}$ and $(\Vol_{n-1}(\partial C_{n, h_n})/\sigma_{n-1})^{1/(n-1)}$ yields the strict violation.
+Combining Lemmas~\ref{lem:vert-max} and~\ref{lem:tail-viol} proves $\Vrat(C_{n, h_n}, B_2^n) > 1$ purely analytically for all $n \ge 100$.
 
-\subsection{\texorpdfstring{Zero-Float Certification for $6 \le n \le 99$}{Zero-Float Certification for 6 <= n <= 99}}
+\subsection{\texorpdfstring{Pure-Real Interval Certification for $6 \le n \le 99$}{Pure-Real Interval Certification for 6 <= n <= 99}}
 
 For each integer $6 \le n \le 99$, we specify an explicit half-height $h_n \in (0, 1]$: for $6 \le n \le 24$ we use the exact rational values listed in Table~\ref{tab:hn-finite}, and for $25 \le n \le 99$ we set $h_n := \bigl(\frac{37}{20}\sqrt{n} - 1\bigr)/(n-1)$.
 
-To certify $\max_{t \in [0, 1]} A_{n, h}(t) / \sigma_{n-2} < \bigl(\Vol_{n-1}(\partial C_{n, h})/\sigma_{n-1}\bigr)^{(n-2)/(n-1)}$ rigorously over the entire continuum $t \in [0, 1]$ (which automatically covers Regime~I by Proposition~\ref{prop:cyl-formulas}), we exploit the exact componentwise monotonicity of \eqref{eq:cyl-reg2}: whenever $n \ge 4$, $0 < h \le 1$, and $0 \le t_{\mathrm{lo}} \le t \le t_{\mathrm{hi}} \le 1$, we have $1 - h^2 u^2 \ge 0$ for all $u \in [0, 1]$, so
-\begin{align}
-  (1 - t^2)^{\frac{n-2}{2}} &\le (1 - t_{\mathrm{lo}}^2)^{\frac{n-2}{2}}, \nonumber\\
-  (1 - t^2 u^2)^{\frac{n-4}{2}} &\le (1 - t_{\mathrm{lo}}^2 u^2)^{\frac{n-4}{2}}, \nonumber\\
-  \sqrt{t^2 + h^2(1 - t^2 u^2)} &= \sqrt{h^2 + t^2(1 - h^2 u^2)} \le \sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}. \label{eq:reg2-mono}
-\end{align}
-Hence on any subinterval $[t_{\mathrm{lo}}, t_{\mathrm{hi}}] \subset [0, 1]$ with $t_{\mathrm{lo}} < 1$,
-\begin{equation}\label{eq:reg2-ub}
-  \sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)
-  \le 2\omega_{n-2}(1 - t_{\mathrm{lo}}^2)^{\frac{n-2}{2}}
-    + 2\sigma_{n-3}\int_0^1 (1 - t_{\mathrm{lo}}^2 u^2)^{\frac{n-4}{2}} \sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}\,du.
-\end{equation}
-The integrand on the right-hand side of \eqref{eq:reg2-ub} is real-analytic on $[0, 1]$ (since $h^2 > 0$ and $1 - t_{\mathrm{lo}}^2 > 0$), so \texttt{flint.acb.integral} computes a guaranteed ball enclosure with zero discretization error in $u$. Adaptive bisection on $t \in [0, 1]$ in \texttt{verify/verify\_zero\_float.py} certifies every integer $6 \le n \le 99$, with minimum certified violation ratio exceeding $1.000000625$ (attained at $n = 95$, where the adaptive cover stops once strictly above $1$). Representative certified lower bounds are summarized in Table~\ref{tab:hn-finite}.
+To certify $\Vrat(C_{n, h_n}, B_2^n) > 1$ over the entire continuum $t \in [0, 1]$ (which automatically covers Regime~I by Proposition~\ref{prop:cyl-formulas}) without complex arithmetic or any black-box quadrature routine, we exploit two elementary monotonicity properties of \eqref{eq:cyl-reg2}:
+\begin{enumerate}
+  \item \emph{Componentwise monotonicity in $t$:} Whenever $n \ge 4$, $0 < h \le 1$, and $0 \le t_{\mathrm{lo}} \le t \le t_{\mathrm{hi}} \le 1$, we have $1 - h^2 u^2 \ge 0$ for all $u \in [0, 1]$, so
+  \begin{equation}\label{eq:reg2-ub}
+    \sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)
+    \le 2\omega_{n-2}(1 - t_{\mathrm{lo}}^2)^{\frac{n-2}{2}}
+      + 2\sigma_{n-3}\int_0^1 I_{n, h}(u; t_{\mathrm{lo}}, t_{\mathrm{hi}})\,du,
+  \end{equation}
+  where $I_{n, h}(u; t_{\mathrm{lo}}, t_{\mathrm{hi}}) := (1 - t_{\mathrm{lo}}^2 u^2)^{\frac{n-4}{2}} \sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}$.
+  \item \emph{Monotonicity in $u$:} For every $n \ge 4$, $0 < h \le 1$, and $0 \le t_{\mathrm{lo}} \le t_{\mathrm{hi}} \le 1$, both factors $(1 - t_{\mathrm{lo}}^2 u^2)^{(n-4)/2}$ and $\sqrt{h^2 + t_{\mathrm{hi}}^2(1 - h^2 u^2)}$ are nonnegative and non-increasing on $u \in [0, 1]$. Therefore, for any integer $M \ge 1$, the left Riemann sum
+  \begin{equation}\label{eq:left-riemann-ub}
+    \int_0^1 I_{n, h}(u; t_{\mathrm{lo}}, t_{\mathrm{hi}})\,du
+    \le \frac{1}{M}\sum_{j=0}^{M-1} I_{n, h}\!\left(\frac{j}{M};\, t_{\mathrm{lo}}, t_{\mathrm{hi}}\right)
+  \end{equation}
+  is an exact pure-real upper bound requiring zero derivatives and zero complex evaluations (every evaluation occurs at a real rational $u = j/M \in [0, 1)$ where $1 - t_{\mathrm{lo}}^2 u^2 > 0$ strictly).
+\end{enumerate}
+
+Evaluating \eqref{eq:reg2-ub} and \eqref{eq:left-riemann-ub} in outward-rounded pure-real ball arithmetic (\texttt{flint.arb} at 35 decimal digits, enclosing $\pi$, $\sqrt{n}$, and $\Gamma(k/2+1)$ via \texttt{arb.pi()}, \texttt{arb(n).sqrt()}, and \texttt{arb.gamma()}) with adaptive bisection on $t \in [0, 1]$ and $M \in \{128, 512, 2048\}$ certifies $\Vrat(C_{n, h_n}, B_2^n) > 1$ for every integer $6 \le n \le 99$ in \path{verify/verify_zero_float.py}. Table~\ref{tab:hn-finite} lists the rational heights for $6 \le n \le 24$; the complete per-dimension certificate table (subinterval count, $M$, and certified lower bound on $\Vrat$) for all $94$ dimensions $6 \le n \le 99$ is given in Appendix~\ref{app:certs} (Table~\ref{tab:all94}).
 
 \begin{table}[htbp]
 \centering
-\caption{Explicit half-heights $h_n$ and FLINT-Arb certified violation ratio lower bounds for $C_{n, h_n}$ versus $r_n B_2^n$ (Theorem~\ref{thm:cyl-ball}). For $25 \le n \le 99$, $h_n = (\frac{37}{20}\sqrt{n} - 1)/(n-1)$.}
+\caption{Explicit rational half-heights $h_n$ for $6 \le n \le 24$ in Theorem~\ref{thm:cyl-ball}. For $25 \le n \le 99$, $h_n = (\frac{37}{20}\sqrt{n} - 1)/(n-1)$; complete per-dimension certificates for all $6 \le n \le 99$ appear in Table~\ref{tab:all94}.}
 \label{tab:hn-finite}
 \small
-\begin{tabular}{@{}ccccccccc@{}}
+\begin{tabular}{@{}cccccccccc@{}}
 \toprule
-$n$ & $h_n$ & Cert.\ LB & $n$ & $h_n$ & Cert.\ LB & $n$ & $h_n$ & Cert.\ LB \\
+$n$ & $h_n$ & $n$ & $h_n$ & $n$ & $h_n$ & $n$ & $h_n$ & $n$ & $h_n$ \\
 \midrule
-$6$  & $3/5$   & $1.000040$ & $14$ & $2/5$   & $1.000082$ & $22$ & $7/20$ & $1.000089$ \\
-$7$  & $11/20$ & $1.000010$ & $15$ & $2/5$   & $1.000033$ & $23$ & $3/10$ & $1.000002$ \\
-$8$  & $1/2$   & $1.000016$ & $16$ & $2/5$   & $1.000272$ & $24$ & $3/10$ & $1.000043$ \\
-$9$  & $1/2$   & $1.000052$ & $17$ & $7/20$  & $1.000077$ & $25$ & formula & $1.000104$ \\
-$10$ & $9/20$  & $1.000125$ & $18$ & $7/20$  & $1.000088$ & $30$ & formula & $1.000256$ \\
-$11$ & $9/20$  & $1.000321$ & $19$ & $7/20$  & $1.000087$ & $50$ & formula & $1.000117$ \\
-$12$ & $9/20$  & $1.000285$ & $20$ & $7/20$  & $1.000186$ & $80$ & formula & $1.000059$ \\
-$13$ & $2/5$   & $1.000038$ & $21$ & $7/20$  & $1.000182$ & $99$ & formula & $1.000047$ \\
+$6$  & $3/5$   & $10$ & $9/20$ & $14$ & $2/5$  & $18$ & $7/20$ & $22$ & $7/20$ \\
+$7$  & $11/20$ & $11$ & $9/20$ & $15$ & $2/5$  & $19$ & $7/20$ & $23$ & $3/10$ \\
+$8$  & $1/2$   & $12$ & $9/20$ & $16$ & $2/5$  & $20$ & $7/20$ & $24$ & $3/10$ \\
+$9$  & $1/2$   & $13$ & $2/5$  & $17$ & $7/20$ & $21$ & $7/20$ & $25..99$ & formula \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{\texorpdfstring{Sharpness Proof for $n \in \{3, 4, 5\}$}{Sharpness Proof for n in {3, 4, 5}}}
+\subsection{\texorpdfstring{Sharpness Proof for $n \in \{3, 4, 5\}$ (Both Orientations)}{Sharpness Proof for n in {3, 4, 5} (Both Orientations)}}
 
-Fix $n \in \{3, 4, 5\}$, and set $c_n := 2\omega_{n-1}/\sigma_{n-1}$ and $d_n := 2\omega_{n-2}/\sigma_{n-2}$. We must prove that for every $h > 0$,
-\begin{equation}\label{eq:sharp-goal}
-  \frac{\Vol_{n-1}(\partial C_{n, h})}{\sigma_{n-1}}
-  = c_n\bigl(1 + (n-1)h\bigr)
-  < \left(\max_{\theta \in [0, \pi/2]} \frac{A_{n, h}(\theta)}{\sigma_{n-2}}\right)^{\frac{n-1}{n-2}}.
-\end{equation}
-We partition $(0, \infty)$ into three intervals using $h_{\min} = 2/5$ and $h_{\max} = 3$:
+Fix $n \in \{3, 4, 5\}$, and set $c_n := 2\omega_{n-1}/\sigma_{n-1}$ and $d_n := 2\omega_{n-2}/\sigma_{n-2}$.
+
+\medskip
+\noindent\textbf{Reverse orientation ($\Vrat(B_2^n, C_{n, h}) < 1$ for all $h > 0$, purely analytic).}
+By \eqref{eq:viol-ratio-def},
+\[
+  \Vrat(B_2^n, C_{n, h}) = \frac{\bigl(\min_{\theta} A_{n, h}(\theta)/\sigma_{n-2}\bigr)^{(n-1)/(n-2)}}{c_n\bigl(1 + (n-1)h\bigr)}.
+\]
+Evaluating at $\theta = 0$ and $\theta = \pi/2$ yields
+\[
+  \min_{\theta \in [0, \pi/2]} \frac{A_{n, h}(\theta)}{\sigma_{n-2}}
+  \le \min\bigl(1,\; d_n(1 + (n-2)h)\bigr).
+\]
+Let $h_* := (1/d_n - 1)/(n - 2) > 0$ be the unique height where $d_n(1 + (n-2)h_*) = 1$.
+For $h \ge h_*$, the numerator is at most $1$ and the denominator is increasing in $h$, so $\Vrat(B_2^n, C_{n, h}) \le \bigl(c_n(1 + (n-1)h_*)\bigr)^{-1}$.
+For $0 < h \le h_*$, we have $d_n(1 + (n-2)h) \le 1$, and
+\[
+  \frac{d}{dh}\ln\frac{\bigl(1 + (n-2)h\bigr)^{\frac{n-1}{n-2}}}{1 + (n-1)h}
+  = \frac{n-1}{1 + (n-2)h} - \frac{n-1}{1 + (n-1)h}
+  = \frac{(n-1)h}{\bigl(1 + (n-2)h\bigr)\bigl(1 + (n-1)h\bigr)} > 0,
+\]
+so $\Vrat(B_2^n, C_{n, h})$ is bounded above on $(0, h_*]$ by its value at $h = h_*$, again equal to $\bigl(c_n(1 + (n-1)h_*)\bigr)^{-1}$. Evaluating $c_n(1 + (n-1)h_*)$ explicitly yields:
+\begin{align*}
+  n = 3:\quad & c_3 = \tfrac{1}{2},\; d_3 = \tfrac{2}{\pi},\; h_* = \tfrac{\pi}{2} - 1 \implies
+    \Vrat(B_2^3, C_{3, h}) \le \frac{2}{\pi - 1} = 0.933884\ldots < 1, \\
+  n = 4:\quad & c_4 = \tfrac{4}{3\pi},\; d_4 = \tfrac{1}{2},\; h_* = \tfrac{1}{2} \implies
+    \Vrat(B_2^4, C_{4, h}) \le \frac{3\pi}{10} = 0.942477\ldots < 1, \\
+  n = 5:\quad & c_5 = \tfrac{3}{8},\; d_5 = \tfrac{4}{3\pi},\; h_* = \tfrac{3\pi - 4}{12} \implies
+    \Vrat(B_2^5, C_{5, h}) \le \frac{8}{3\pi - 1} = 0.949579\ldots < 1.
+\end{align*}
+Hence no ball-versus-cylinder pair $(r B_2^n, C_{n, h})$ can violate surface-area Busemann-Petty in $n \in \{3, 4, 5\}$.
+
+\medskip
+\noindent\textbf{Forward orientation: $\Vrat(C_{n, h}, B_2^n) < 1$ for all $h > 0$.}
+We partition $(0, \infty)$ at $h_{\min} = 2/5$ and $h_{\max} = 3$:
 \begin{enumerate}
-  \item \emph{Small-$h$ tail ($0 < h \le 2/5$):} At $\theta = 0$, $C_{n, h} \cap e_n^\perp = B_2^{n-1}$ has boundary area $A_{n, h}(0) = \sigma_{n-2}$, so the right-hand side of \eqref{eq:sharp-goal} is at least $1$. On the left-hand side, $c_n(1 + (n-1)h) \le c_n(1 + \frac{2}{5}(n-1))$, which equals $9/10$ for $n = 3$, $\frac{44}{15\pi} < 0.9338$ for $n = 4$, and $39/40 = 0.975$ for $n = 5$, all strictly less than $1$.
-  \item \emph{Large-$h$ tail ($h \ge 3$):} At the vertical section $t = 0$ ($\theta = \pi/2$), we have $A_{n, h}(\pi/2)/\sigma_{n-2} = d_n(1 + (n-2)h)$. Writing $y := 1 + (n-2)h \ge 1 + 3(n-2)$, we have $1 + (n-1)h < \frac{n-1}{n-2} y$, so \eqref{eq:sharp-goal} holds whenever
+  \item \emph{Small-$h$ tail ($0 < h \le 2/5$, purely analytic):} At $\theta = 0$, $A_{n, h}(0) = \sigma_{n-2}$, so the denominator of $\Vrat(C_{n, h}, B_2^n)$ is at least $1$, while the numerator is $c_n(1 + (n-1)h) \le c_n(1 + \frac{2}{5}(n-1))$, equal to $9/10$ ($n = 3$), $\frac{44}{15\pi} < 0.9338$ ($n = 4$), and $39/40 = 0.975$ ($n = 5$), all strictly below $1$.
+  \item \emph{Large-$h$ tail ($h \ge 3$, purely analytic):} At $t = 0$ ($\theta = \pi/2$), $A_{n, h}(\pi/2)/\sigma_{n-2} = d_n(1 + (n-2)h)$. Writing $y := 1 + (n-2)h \ge 1 + 3(n-2)$, we have $1 + (n-1)h < \frac{n-1}{n-2} y$, so $\Vrat(C_{n, h}, B_2^n) < 1$ whenever $y^{1/(n-2)} > c_n\frac{n-1}{n-2} / d_n^{(n-1)/(n-2)}$. For $y \ge 4, 7, 10$ ($n = 3, 4, 5$), the left-hand side exceeds the right-hand side by gaps $> 1.5325$, $> 0.8451$, and $> 0.5867$, respectively.
+  \item \emph{Compact middle range ($h \in [2/5, 3]$, pure-real monotone Riemann witnesses):} For fixed $t \in [0, 1]$, \eqref{eq:cyl-reg2} is strictly increasing in $h > 0$. Hence on any subinterval $[h_{\mathrm{lo}}, h_{\mathrm{hi}}] \subset [2/5, 3]$, $\Vol_{n-1}(\partial C_{n, h})/\sigma_{n-1} \le c_n(1 + (n-1)h_{\mathrm{hi}})$ while $\max_\theta A_{n, h}(\theta) \ge \max_{t \in W} A_{n, h_{\mathrm{lo}}}(t)$ for the 11-point rational witness set
   \[
-    y^{\frac{1}{n-2}} > \frac{c_n \frac{n-1}{n-2}}{d_n^{\frac{n-1}{n-2}}}.
+    W := \bigl\{0,\; \tfrac{1}{4},\; \tfrac{3}{10},\; \tfrac{7}{20},\; \tfrac{2}{5},\; \tfrac{1}{2},\; \tfrac{3}{5},\; \tfrac{7}{10},\; \tfrac{4}{5},\; \tfrac{9}{10},\; 1\bigr\}.
   \]
-  Since $y \ge 1 + 3(n-2)$ (equal to $4, 7, 10$ for $n = 3, 4, 5$), the left-hand side minus the right-hand side is certified strictly positive in FLINT-Arb with gaps exceeding $1.5325$, $0.8451$, and $0.5867$ for $n = 3, 4, 5$, respectively.
-  \item \emph{Compact middle range ($h \in [2/5, 3]$):} For any fixed $t \in [0, 1]$, \eqref{eq:cyl-reg2} is strictly increasing in $h > 0$. Therefore, on any subinterval $[h_{\mathrm{lo}}, h_{\mathrm{hi}}] \subset [2/5, 3]$, we have $\Vol_{n-1}(\partial C_{n, h})/\sigma_{n-1} \le c_n(1 + (n-1)h_{\mathrm{hi}})$ while $\max_\theta A_{n, h}(\theta) \ge \max_{t \in W} A_{n, h_{\mathrm{lo}}}(t)$ for the witness set $W = \{0, 1/4, 2/5, 1/2, 3/5, 7/10, 4/5, 9/10, 1\}$. Adaptive subdivision in \path{verify/verify_zero_float.py} certifies the upper bound on the ratio in \eqref{eq:sharp-goal} to be strictly below $1$ across $[2/5, 3]$: at most $0.995139$ for $n = 3$ ($30$ subintervals), $0.999390$ for $n = 4$ ($45$ subintervals), and $0.9999985$ for $n = 5$ ($96$ subintervals).
+  Each witness lower bound $A_{n, h_{\mathrm{lo}}}(t)$ is computed purely in real \texttt{flint.arb} via an exact one-line monotone Riemann sum with zero singularities:
+  \begin{itemize}
+    \item For $n \in \{4, 5\}$ and any $t \in (0, 1]$, $u \mapsto (1 - t^2 u^2)^{(n-4)/2}\sqrt{t^2 + h^2(1 - t^2 u^2)}$ is non-increasing on $[0, 1]$ for all $h > 0$, so its right Riemann sum $\frac{1}{M}\sum_{j=1}^M f(j/M)$ is an exact lower bound.
+    \item For $n = 3$ and $t \in (0, 1)$, the integrand in \eqref{eq:cyl-reg2} equals $\sqrt{h^2 + t^2/(1 - t^2 u^2)}$, which is strictly increasing on $[0, 1)$, so its left Riemann sum $\frac{1}{M}\sum_{j=0}^{M-1}\sqrt{h^2 + t^2/(1 - t^2 j^2/M^2)}$ is an exact lower bound that never evaluates $u = 1$.
+    \item For $n = 3$ and $t = 1$, we use the smooth Regime~I formula \eqref{eq:cyl-reg1}, $A_{3, h}(\arctan h) = 4\int_0^{\pi/2}\sqrt{1 + h^2\cos^2\phi}\,d\phi$, whose integrand is strictly decreasing on $[0, \pi/2]$, so its right Riemann sum is an exact lower bound with no endpoint singularity.
+  \end{itemize}
+  Adaptive subdivision in \path{verify/verify_zero_float.py} (with $M = 512$ for $n = 3, 4$ and $M = 2048$ for $n = 5$) certifies macroscopic strict upper bounds on $\Vrat(C_{n, h}, B_2^n)$ across all $h \in [2/5, 3]$: at most $0.9700$ for $n = 3$ ($47$ subintervals, min width $1/80$), $0.9930$ for $n = 4$ ($66$ subintervals, min width $1/320$), and $0.9985$ for $n = 5$ ($163$ subintervals, min width $1/2560$).
 \end{enumerate}
 This completes the proof of Theorem~\ref{thm:cyl-ball}.
 
@@ -536,29 +571,30 @@ This completes the proof of Theorem~\ref{thm:cyl-ball}.
 
 \subsection{\texorpdfstring{Proof of Theorem~\ref{thm:n45}: Cylinders versus Oblate Ellipsoids in $n = 4, 5$}{Proof of Theorem 1.3: Cylinders versus Oblate Ellipsoids in n = 4, 5}}
 
-Fix $(n, h, c) \in \{(4, 1/5, 2/5),\; (5, 1/10, 1/4)\}$. A scaling factor $s_n > 0$ makes $(C_{n, h}, s_n E_{n, c})$ strictly violate the surface-area Busemann-Petty inequality if and only if
+Fix $(n, h, c)$ equal to $(4, 1/5, 2/5)$ or $(5, 1/10, 1/4)$, and define
 \[
-  \max_{\theta \in [0, \pi/2]} \frac{A_{n, h}(\theta)}{\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)}
-  < s_n^{n-2}
-  < \left(\frac{\Vol_{n-1}(\partial C_{n, h})}{\Vol_{n-1}(\partial E_{n, c})}\right)^{\frac{n-2}{n-1}} =: T_n.
+  T_n := \left(\frac{\Vol_{n-1}(\partial C_{n, h})}{\Vol_{n-1}(\partial E_{n, c})}\right)^{\frac{n-2}{n-1}}.
 \]
-We certify rigorously that the left-hand maximum is strictly less than $T_n$:
+We certify $\max_{\theta \in [0, \pi/2]} A_{n, h}(\theta) / \Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp) < T_n$ using strictly pure-real \texttt{flint.arb} quadrature:
 \begin{itemize}
-  \item \emph{Regime I ($\theta \in [0, \arctan h]$):} By Propositions~\ref{prop:cyl-formulas} and~\ref{prop:ell-formulas}, $A_{n, h}(\theta)$ is strictly increasing while $\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is strictly decreasing on $[0, \arctan h]$. Thus their ratio attains its Regime~I maximum at the boundary $\theta = \arctan h$ ($s_{\mathrm{edge}} = h^2/(1 + h^2)$), where \texttt{flint.acb.integral} directly certifies the ratio to be strictly below $T_n$.
-  \item \emph{Regime II ($t = h\cot\theta \in [0, 1]$):} On any subinterval $[t_{\mathrm{lo}}, t_{\mathrm{hi}}] \subset [0, 1]$, \eqref{eq:reg2-ub} gives a rigorous upper bound $A_{\mathrm{ub}}$ on $\sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)$ (note $h \le 1/5 < 1$). Meanwhile, since $s(t) = \sin^2\theta = h^2/(t^2 + h^2)$ is strictly decreasing in $t$, Proposition~\ref{prop:ell-formulas} implies that $\Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is strictly increasing in $t$, so its infimum over $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ is attained at $t_{\mathrm{lo}}$ (i.e., $s = h^2/(t_{\mathrm{lo}}^2 + h^2)$). Adaptive bisection in \texttt{verify/verify\_zero\_float.py} certifies $A_{\mathrm{ub}} / \Vol_{n-2}((\partial E_{n, c}) \cap u_{\theta(t_{\mathrm{lo}})}^\perp) < T_n$ over all of $[0, 1]$ in $88$ subintervals for $n = 4$ and $74$ subintervals for $n = 5$, yielding the certified bounds stated in Theorem~\ref{thm:n45} (Table~\ref{tab:n45-cert}).
+  \item \emph{Ellipsoid enclosures:} Both \eqref{eq:ell-S} and \eqref{eq:ell-sec} have $C^\infty$ integrands on $[0, \pi/2]$ and are enclosed rigorously by the real composite midpoint rule (Lemma~\ref{lem:midpoint} in Appendix~\ref{app:certs}) with $M = 128$ uniform panels and exact second-derivative bounds via \texttt{Jet2Arb}.
+  \item \emph{Regime I ($\theta \in [0, \arctan h]$):} By Propositions~\ref{prop:cyl-formulas} and~\ref{prop:ell-formulas}, the section ratio is strictly increasing on $[0, \arctan h]$, attaining its maximum at $\theta = \arctan h$ ($s_{\mathrm{edge}} = h^2/(1 + h^2)$). Because $\cos^{n-3}\phi\sqrt{1 + \tan^2\theta\cos^2\phi}$ is strictly decreasing on $[0, \pi/2]$, its left Riemann sum ($M = 512$) gives an exact upper bound on $A_{n, h}(\arctan h)$.
+  \item \emph{Regime II ($t = h\cot\theta \in [0, 1]$):} On any subinterval $[t_{\mathrm{lo}}, t_{\mathrm{hi}}] \subset [0, 1]$, the monotone left Riemann sum \eqref{eq:reg2-ub} and \eqref{eq:left-riemann-ub} ($M = 512$, valid since $h \le 1/5 < 1$) upper-bounds $\sup_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} A_{n, h}(t)$, while Proposition~\ref{prop:ell-formulas} implies $\inf_{t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]} \Vol_{n-2}((\partial E_{n, c}) \cap u_\theta^\perp)$ is attained at $t_{\mathrm{lo}}$ ($s = h^2/(t_{\mathrm{lo}}^2 + h^2)$).
 \end{itemize}
+Adaptive bisection in \path{verify/verify_zero_float.py} certifies the macroscopic bounds of Theorem~\ref{thm:n45} (Table~\ref{tab:n45-cert}) in $93$ subintervals for $n = 4$ (min width $1/128$) and $87$ subintervals for $n = 5$ (min width $1/512$).
 
 \begin{table}[htbp]
 \centering
-\caption{Zero-float FLINT-Arb certified quantities for Theorem~\ref{thm:n45} ($C_{n, h}$ versus $s_n E_{n, c}$).}
+\caption{Pure-real FLINT-Arb certified quantities for Theorem~\ref{thm:n45} ($C_{n, h}$ versus $s_n E_{n, c}$).}
 \label{tab:n45-cert}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
-$n$ & $(h, c)$ & Target $T_n$ & Cert.\ max ratio UB & Valid interval for $s_n$ & Viol.\ LB & Subint. \\
+$n$ & $(h, c)$ & Target $T_n$ & Max ratio UB & Valid $s_n$ interval & $\Vrat$ LB & Subint. \\
 \midrule
-$4$ & $(1/5, 2/5)$  & $1.1031777\ldots$ & $< 1.1030859$ & $(1.050279,\; 1.050322)$ & $> 1.000124$ & $88$ \\
-$5$ & $(1/10, 1/4)$ & $1.0969540\ldots$ & $< 1.0968896$ & $(1.031307,\; 1.031326)$ & $> 1.000078$ & $74$ \\
+$4$ & $(1/5, 2/5)$  & $1.10318 \pm 3.31\times 10^{-6}$ & $< 1.100945$ & $(1.049259,\; 1.050322)$ & $> 1.00304$ & $93$ \\
+$5$ & $(1/10, 1/4)$ & $1.09695 \pm 7.07\times 10^{-6}$ & $< 1.095674$ & $(1.030925,\; 1.031325)$ & $> 1.00155$ & $87$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -571,11 +607,11 @@ Let $G_1, G_2$ be defined by \eqref{eq:G1-def}, \eqref{eq:G2-def}, and \eqref{eq
 Around a Euclidean ball $B_2^n$, a normal variation $\eta$ produces first variation $\delta\Vol_{n-1}(\partial K) = (n-1)\int_{S^{n-1}}\eta\,d\sigma$ and $\delta\Vol_{n-2}((\partial K) \cap u^\perp) = (n-2)\int_{S^{n-1}\cap u^\perp}\eta\,d\sigma_{n-2}$. Integrating the second relation over $u \in S^{n-1}$ shows that no first-order perturbation of a ball can violate surface-area Busemann-Petty in any dimension. For a general smooth body $K_1$, however, the first variation of total surface area is $\int_{\partial K_1} H_{\partial K_1}\eta\,d\mathcal{H}^{n-1}$ (weighted by ambient mean curvature $H_{\partial K_1}$), whereas the first variation of section boundary area is weighted only by the $(n-2)$-dimensional curvature of the section $\partial K_1 \cap u^\perp$ and misses the transverse principal curvature. By choosing $K_1$ as an $L^8$-flattened body of revolution ($g_1(\phi) = ((3\cos\phi)^8 + \sin^8\phi)^{1/8} + \frac{1}{10}\sqrt{(3\cos\phi)^2 + \sin^2\phi}$), we concentrate meridian curvature $\kappa_1$ along the equatorial rim while keeping $K_1$ strictly convex and real-analytic; solving a small linear program in the five even cosine modes $\cos(2m\phi) = T_m(2\cos^2\phi - 1)$ ($0 \le m \le 4$) then produces the explicit rational perturbation \eqref{eq:n3-c-def} that strictly increases every central section perimeter while strictly decreasing total surface area.
 \end{remark}
 
-We now certify all three assertions of Theorem~\ref{thm:n3} rigorously in FLINT-Arb using \path{verify/verify_zero_float.py}.
+We certify all three assertions of Theorem~\ref{thm:n3} in pure-real \texttt{flint.arb} using \path{verify/verify_zero_float.py}.
 
 \medskip
 \noindent\textbf{Step 1 (Real-analyticity and strict convexity).}
-On $[0, 1]$, $S(u) := 6561 u^4 + (1-u)^4$ is strictly convex with global minimum at $u = 1/10$ equal to $13122/10000 > 1.3122$, and $E(u) := 1 + 8u \ge 1$. Thus $G_1$ and $G_2$ are real-analytic on a neighborhood of $[0, 1]$. For $g_1(\phi) = \bigl((3\cos\phi)^8 + \sin^8\phi\bigr)^{1/8} + \frac{1}{10}\sqrt{(3\cos\phi)^2 + \sin^2\phi}$, note that any function of the form $f(\phi) = \cos\phi\,\psi(\tan\phi)$ satisfies $f''(\phi) + f(\phi) = \sec^3\phi\,\psi''(\tan\phi)$. Applying this identity to $\psi(t) = (A + B t^p)^{1/p}$ (for which $\psi''(t) = (p-1)AB t^{p-2}(A + B t^p)^{1/p - 2}$) with $(A, B, p) = (3^8, 1, 8)$ and $(9, 1, 2)$ yields, with $u = \cos^2\phi \in [0, 1]$,
+On $[0, 1]$, $S(u) := 6561 u^4 + (1-u)^4$ is strictly positive because its two fourth-power summands are nonnegative and never vanish simultaneously (its global minimum on $[0, 1]$ occurs at $u_* = 1/(1 + 3^{8/3}) \approx 0.0507$, where $S(u_*) = 6561/(1 + 3^{8/3})^3 > 0.85$), and $E(u) := 1 + 8u \ge 1$. Thus $G_1$ and $G_2$ are real-analytic on a neighborhood of $[0, 1]$. For $g_1(\phi) = \bigl((3\cos\phi)^8 + \sin^8\phi\bigr)^{1/8} + \frac{1}{10}\sqrt{(3\cos\phi)^2 + \sin^2\phi}$, any function of the form $f(\phi) = \cos\phi\,\psi(\tan\phi)$ satisfies $f''(\phi) + f(\phi) = \sec^3\phi\,\psi''(\tan\phi)$. Applying this identity to $\psi(t) = (A + B t^p)^{1/p}$ (for which $\psi''(t) = (p-1)AB t^{p-2}(A + B t^p)^{1/p - 2}$) with $(A, B, p) = (3^8, 1, 8)$ and $(9, 1, 2)$ yields, with $u = \cos^2\phi \in [0, 1]$,
 \[
   g_1''(\phi) + g_1(\phi)
   = \frac{7 \cdot 6561\,u^3(1 - u)^3}{\bigl(6561 u^4 + (1 - u)^4\bigr)^{15/8}}
@@ -585,24 +621,32 @@ Since $\frac{d^2}{d\phi^2}\cos(2m\phi) + \cos(2m\phi) = (1 - 4m^2)\cos(2m\phi) =
 \[
   g_2''(\phi) + g_2(\phi) = g_1''(\phi) + g_1(\phi) + \sum_{m=0}^4 (1 - 4m^2) c_m T_m(2u - 1).
 \]
-Evaluating both $G_i(u)$ and $w_i(u) := g_i''(\phi) + g_i(\phi)$ in FLINT-Arb over a uniform partition of $[0, 1]$ into $200$ subintervals certifies simultaneously for all $u \in [0, 1]$:
+Evaluating $G_i(u)$ and $w_i(u) := g_i''(\phi) + g_i(\phi)$ in FLINT-Arb over a uniform partition of $[0, 1]$ into $200$ subintervals certifies simultaneously for all $u \in [0, 1]$:
 \[
-  G_1(u) > 1.0942, \qquad G_2(u) > 1.0941, \qquad w_1(u) > 0.03333, \qquad w_2(u) > 0.03559.
+  G_1(u) > 1.0943, \qquad G_2(u) > 1.0942, \qquad w_1(u) > 0.03333, \qquad w_2(u) > 0.03559.
 \]
 By Proposition~\ref{prop:n3-formulas}(1), $K_1$ and $K_2$ are real-analytic, origin-symmetric, strictly convex bodies of revolution with strictly positive principal curvatures everywhere on their boundaries.
 
 \medskip
 \noindent\textbf{Step 2 (Total surface area inequality).}
-Evaluating \eqref{eq:n3-area} in \texttt{flint.acb.integral} at relative tolerance $10^{-25}$ certifies
+From \eqref{eq:n3-area}, $\Area(\partial K_1) - \Area(\partial K_2) = 4\pi \int_0^1 (h_1(x) - h_2(x))\,dx$, where $h_i(x) = \sqrt{Q_i}/G_i^3$ and $Q_i = G_i^2 + 4u(1-u)(G_i')^2$ at $u = x^2$. To eliminate catastrophic cancellation when applying real-interval midpoint quadrature, we rationalize $h_1 - h_2$ identically in terms of $\delta G := G_2 - G_1 = \sum_{m=0}^4 c_m T_m(2u-1)$ and $\delta G' := G_2' - G_1'$:
+\begin{equation}\label{eq:area-cancel-free}
+  h_1 - h_2 = \frac{M(x)}{G_1^3 G_2^3\bigl(G_2^3\sqrt{Q_1} + G_1^3\sqrt{Q_2}\bigr)},
+\end{equation}
+where
 \begin{align*}
-  \Area(\partial K_1) &= 7.61657932681445058817071449922936 \pm 5.21 \times 10^{-33}, \\
-  \Area(\partial K_2) &= 7.61657030285498983135059396133982 \pm 4.77 \times 10^{-33}, \\
-  \Area(\partial K_1) - \Area(\partial K_2) &= 9.02395946075682012053788954 \times 10^{-6} \pm 6.70 \times 10^{-33} > 0.
+  M(x) &:= G_1^2 G_2^2(G_2^2 + G_1^2)(G_2 + G_1)\,\delta G \\
+  &\quad + 4u(1-u)\bigl((G_2^2 + G_2 G_1 + G_1^2)\delta G\,G_1' - G_1^3\delta G'\bigr)\bigl(G_2^3 G_1' + G_1^3 G_2'\bigr).
 \end{align*}
+Applying the pure-real composite midpoint rule (Lemma~\ref{lem:midpoint}) with $M_{\mathrm{area}} = 4096$ uniform panels and exact \texttt{Jet2Arb} second-derivative remainders to \eqref{eq:area-cancel-free} certifies
+\[
+  \Area(\partial K_1) - \Area(\partial K_2) = 9.02 \times 10^{-6} \pm 5.50 \times 10^{-9} > 0
+\]
+(overlapping the individual enclosures $\Area(\partial K_1) = 7.6166 \pm 9.12\times 10^{-5}$ and $\Area(\partial K_2) = 7.617 \pm 5.01\times 10^{-4}$ at $M = 512$, and agreeing with the 55-digit \texttt{mpmath} value $9.02395946075682\ldots \times 10^{-6}$).
 
 \medskip
 \noindent\textbf{Step 3 (Uniform central section perimeter inequality over all $s \in [0, 1]$).}
-Write $D(s) := \Per((\partial K_2) \cap u_\theta^\perp) - \Per((\partial K_1) \cap u_\theta^\perp) = 4\int_0^{\pi/2} (f_2 - f_1)(s, \psi)\,d\psi$ via \eqref{eq:n3-per}, where $f_i = \sqrt{R_i}/G_i^2$ and $R_i = G_i^2 + 4s^2\cos^2\psi\sin^2\psi\,(G_i')^2$ evaluated at $u = s\cos^2\psi$. To prevent catastrophic interval cancellation when bounding $D'(s) = 4\int_0^{\pi/2} \partial_s(f_2 - f_1)\,d\psi$ over an interval $s \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$, we rationalize $f_2 - f_1$ identically in terms of $\delta G := G_2 - G_1 = \sum_{m=0}^4 c_m T_m(2u-1)$ and $\delta G' := G_2' - G_1'$:
+Write $D(s) := \Per((\partial K_2) \cap u_\theta^\perp) - \Per((\partial K_1) \cap u_\theta^\perp) = 4\int_0^{\pi/2} (f_2 - f_1)(s, \psi)\,d\psi$ via \eqref{eq:n3-per}, where $f_i = \sqrt{R_i}/G_i^2$ and $R_i = G_i^2 + 4s^2\cos^2\psi\sin^2\psi\,(G_i')^2$ at $u = s\cos^2\psi$. Rationalizing $f_2 - f_1$ identically in terms of $\delta G$ and $\delta G'$ gives
 \begin{equation}\label{eq:cancel-free}
   f_2 - f_1 = \frac{N(s, \psi)}{G_1^2 G_2^2\bigl(G_1^2\sqrt{R_2} + G_2^2\sqrt{R_1}\bigr)},
 \end{equation}
@@ -611,23 +655,17 @@ where the cancellation-free numerator is
   N(s, \psi) &:= -G_1^2 G_2^2(G_1 + G_2)\,\delta G \\
   &\quad + 4 s^2 \cos^2\psi\sin^2\psi\,\bigl(G_1^2\delta G' - (G_1 + G_2)\delta G\,G_1'\bigr)\bigl(G_1^2 G_2' + G_2^2 G_1'\bigr).
 \end{align*}
-Evaluating \eqref{eq:cancel-free} in first-order dual-number FLINT-Arb arithmetic (\texttt{DualArb}, using exact monotone endpoint enclosures for $u^k$ and $(1-u)^k$ to avoid interval wrapping) over a uniform partition of $[0, \pi/2]$ into $N_\psi \in \{128, 256\}$ subintervals $I_k$ of width $h_\psi = \pi/(2 N_\psi)$ gives a rigorous enclosure
+For every midpoint $s_{\mathrm{mid}} = (s_{\mathrm{lo}} + s_{\mathrm{hi}})/2$, we enclose $D(s_{\mathrm{mid}})$ via the pure-real composite midpoint rule (Lemma~\ref{lem:midpoint}) applied to \eqref{eq:cancel-free} with $M \in \{64, 256\}$ panels and \texttt{Jet2Arb} remainder. To bound $\sup_{s \in s_{\mathrm{box}}} |D'(s)|$, we evaluate \eqref{eq:cancel-free} in first-order dual-number real FLINT-Arb arithmetic (\texttt{DualArb}, using exact monotone endpoint enclosures for $u^k$ and $(1-u)^k$ to avoid interval wrapping) over a uniform partition of $[0, \pi/2]$ into $N_\psi \in \{128, 256\}$ subintervals $I_k$ of width $h_\psi = \pi/(2 N_\psi)$. This gives a rigorous enclosure
 \[
   J(s_{\mathrm{box}}) := \sum_{k=0}^{N_\psi-1} \partial_s(f_2 - f_1)(s_{\mathrm{box}}, I_k)\,h_\psi
   \ni \tfrac{1}{4}D'(s)
   \qquad (\forall s \in s_{\mathrm{box}}),
 \]
-and hence a rigorous Lipschitz upper bound $L(s_{\mathrm{box}}) := 4\sup |J(s_{\mathrm{box}})| \ge \sup_{s \in s_{\mathrm{box}}} |D'(s)|$.
-
-For any subinterval $[s_{\mathrm{lo}}, s_{\mathrm{hi}}] \subset [0, 1]$ with midpoint $s_{\mathrm{mid}} = (s_{\mathrm{lo}} + s_{\mathrm{hi}})/2$, certifying $D(s_{\mathrm{mid}})$ via \texttt{flint.acb.integral} and verifying
+and hence $L(s_{\mathrm{box}}) := 4\sup |J(s_{\mathrm{box}})| \ge \sup_{s \in s_{\mathrm{box}}} |D'(s)|$. Verifying
 \[
   D(s_{\mathrm{mid}}) - \frac{s_{\mathrm{hi}} - s_{\mathrm{lo}}}{2}\,L([s_{\mathrm{lo}}, s_{\mathrm{hi}}]) > 0
 \]
-proves $D(s) > 0$ for every $s \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$. Adaptive bisection starting from $16$ uniform bins covers the entire interval $[0, 1]$ in $444$ certified subintervals with certified global lower bound
-\[
-  \inf_{s \in [0, 1]} D(s) > 7.934 \times 10^{-8} > 0
-\]
-(the true minimum of $D(s)$ on $[0, 1]$ is $3.101601\ldots \times 10^{-6}$, confirmed to 55 decimal digits in \texttt{verify/hp\_check.py}). This completes the proof of Theorem~\ref{thm:n3}.
+certifies $D(s) > 0$ on $[s_{\mathrm{lo}}, s_{\mathrm{hi}}]$. Adaptive bisection starting from $16$ uniform bins covers $[0, 1]$ completely in $699$ certified subintervals (minimum subinterval width $1/16384$) with certified global lower bound $\inf_{s \in [0, 1]} D(s) > 3.35 \times 10^{-9} > 0$. Table~\ref{tab:n3-samples} in Appendix~\ref{app:certs} displays certified pure-real enclosures of $D(s)$ at $13$ explicit rational points across $[0, 1]$. This completes the proof of Theorem~\ref{thm:n3}.
 
 \section{\texorpdfstring{Proof of Proposition~\ref{prop:smooth} and Theorem~\ref{thm:main}}{Proof of Proposition 1.5 and Theorem 1.1}}\label{sec:smooth}
 
@@ -647,7 +685,7 @@ Setting $\lambda_p := \bigl(2^{1/(2p)} + \sqrt{2}/p\bigr)^{-1}$, we obtain $\lam
 \begin{equation}\label{eq:nested}
   \lambda_p\,C_{n, h} \subset \widetilde{K}_1^{(p)} \subset C_{n, h}.
 \end{equation}
-Recall that surface area of convex bodies is monotone under inclusion in every dimension $m \ge 2$ (for convex bodies $A \subset B \subset \R^m$, the nearest-point projection onto $A$ is $1$-Lipschitz and maps $\partial B$ onto $\partial A$, or equivalently Cauchy's surface area formula compares projection areas pointwise, so $\Vol_{m-1}(\partial A) \le \Vol_{m-1}(\partial B)$). Applying this monotonicity to \eqref{eq:nested} in $\R^n$ and in every central hyperplane $u^\perp \cong \R^{n-1}$ gives simultaneously:
+Surface area of convex bodies is monotone under inclusion in every dimension $m \ge 2$: for convex bodies $A \subset B \subset \R^m$, the nearest-point projection onto $A$ is $1$-Lipschitz and maps $\partial B$ onto $\partial A$ (equivalently, Cauchy's surface area formula compares projection areas pointwise), so $\Vol_{m-1}(\partial A) \le \Vol_{m-1}(\partial B)$. Applying this monotonicity to \eqref{eq:nested} in $\R^n$ and in every central hyperplane $u^\perp \cong \R^{n-1}$ gives simultaneously:
 \begin{align*}
   \Vol_{n-1}\bigl(\partial\widetilde{K}_1^{(p)}\bigr) &\ge \lambda_p^{n-1}\Vol_{n-1}(\partial C_{n, h}), \\
   \Vol_{n-2}\bigl((\partial\widetilde{K}_1^{(p)}) \cap u^\perp\bigr) &\le \Vol_{n-2}\bigl((\partial C_{n, h}) \cap u^\perp\bigr) < \Vol_{n-2}\bigl((\partial K_2) \cap u^\perp\bigr)
@@ -664,10 +702,10 @@ For $n = 3$, Theorem~\ref{thm:n3} already furnishes a real-analytic strictly con
 
 All computational and formal components of this work are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/busemann-petty-surface-area} and pass automated continuous integration across five independent verification layers:
 \begin{enumerate}
-  \item \emph{Zero-float exact and interval certification} (\texttt{verify/verify\_zero\_float.py}): self-audited via Python AST to contain zero floating-point literals, zero \texttt{float()} calls, and zero floating-point library imports; certifies Theorems~\ref{thm:cyl-ball}, \ref{thm:n45}, and~\ref{thm:n3} using \texttt{fractions.Fraction} and \texttt{python-flint} (\texttt{arb}/\texttt{acb}) ball arithmetic at 35 decimal digits.
-  \item \emph{Independent 55-digit check} (\texttt{verify/hp\_check.py}): independently recomputes all surface areas, central section areas, convexity minima, and violation margins to 55 decimal digits in \texttt{mpmath}.
-  \item \emph{Adversarial test suite} (\texttt{tests/test\_verification.py}): verified under \texttt{pytest -W error}, including negative controls (ball-versus-ball equality, swapped $n = 3$ bodies, $10\times$ over-perturbed non-convex $n = 3$ gauge, oblate ellipsoid versus ball in $n = 3$, and cylinder versus ball in $n = 5$).
-  \item \emph{Lean 4.36.0 formalization} (\path{lean/BusemannPettySurfaceArea.lean}): \texttt{Init}-only (zero external libraries), compiled with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and every theorem kernel-audited to depend only on the constructive core axioms $\{\texttt{propext}, \texttt{Quot.sound}\}$. It formalizes all nine algebraic pillars:
+  \item \emph{Zero-float, zero-complex real-interval certification} (\path{verify/verify_zero_float.py}): self-audited via Python AST to contain zero floating-point literals, zero \texttt{float()} calls, zero floating-point library imports, and zero complex arithmetic (importing only \texttt{flint.arb}, never \texttt{flint.acb} or \texttt{acb.integral}); certifies Theorems~\ref{thm:cyl-ball}, \ref{thm:n45}, and~\ref{thm:n3} at 35 decimal digits using exact \texttt{fractions.Fraction}, monotone Riemann sums, and the real composite midpoint rule with \texttt{Jet2Arb} remainder bounds.
+  \item \emph{Independent 55-digit check} (\path{verify/hp_check.py}): independently recomputes all surface areas, central section areas, convexity minima, and violation margins to 55 decimal digits in \texttt{mpmath}.
+  \item \emph{Adversarial test suite} (\path{tests/test_verification.py}): verified under \texttt{pytest -W error}, including negative controls (ball-versus-ball equality, swapped $n = 3$ bodies, $10\times$ over-perturbed non-convex $n = 3$ gauge, oblate ellipsoid versus ball in $n = 3$, and cylinder versus ball in $n = 5$).
+  \item \emph{Lean 4.36.0 algebraic formalization:} the file \texttt{lean/BusemannPettySurfaceArea.lean} is standalone and \texttt{Init}-only (zero external libraries), compiles with \texttt{-DwarningAsError=true}, contains zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}, and every theorem is kernel-audited to depend only on $\{\texttt{propext}, \texttt{Quot.sound}\}$. It formalizes the nine exact integer and polynomial identities underlying our proofs (while analytic steps such as Taylor remainder, Gaussian majorants, Wallis/Stirling limits, monotonicity, and real-interval quadrature are established in prose and certified in FLINT-Arb):
   \begin{itemize}\small
     \item \texttt{gamma\_telescoping\_strict}, \texttt{sqrt\_upper\_bound\_cleared};
     \item \texttt{radial\_gauge\_curvature\_identity}, \texttt{cylinder\_scaling\_identity};
@@ -678,6 +716,81 @@ All computational and formal components of this work are publicly archived under
   \item \emph{Constant synchronization audit} (\path{verify/verify_paper_constants.py}): verifies digit-for-digit agreement between every rational constant and certified bound appearing in \path{paper/main.tex}, \path{verify/certified_constants.json}, and \path{lean/BusemannPettySurfaceArea.lean}.
 \end{enumerate}
 
+\appendix
+\section{Pure-Real Quadrature Lemmas and Certificate Summaries}\label{app:certs}
+
+Every computer-assisted integral bound in this paper relies solely on real ball arithmetic in \texttt{flint.arb} (directed outward rounding at 35 decimal digits, with built-in rigorous enclosures for $\pi$, $\sqrt{n}$, $\Gamma$, $\sin$, $\cos$, and rational powers on strictly positive real intervals) together with the monotone Riemann-sum bounds of Section~\ref{sec:cyl-ball} and the following elementary midpoint remainder lemma.
+
+\begin{lemma}[Composite Midpoint Rule with Real-Interval Remainder]\label{lem:midpoint}
+Let $f \in C^2([a, b])$, $M \ge 1$, $h := (b - a)/M$, $x_k := a + k h$, and $m_k := (x_k + x_{k+1})/2$. If $D_k \subset \R$ is any real interval containing $\{f''(x) : x \in [x_k, x_{k+1}]\}$, then
+\[
+  \int_a^b f(x)\,dx \in \sum_{k=0}^{M-1} \left(h\,f(m_k) + \frac{h^3}{24}\,D_k\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding $f$ to second order around $m_k$ with Lagrange remainder gives $f(x) = f(m_k) + f'(m_k)(x - m_k) + \frac{1}{2}f''(\xi_x)(x - m_k)^2$ for some $\xi_x \in [x_k, x_{k+1}]$. Integrating over $[x_k, x_{k+1}]$ cancels the linear term and yields $\int_{x_k}^{x_{k+1}} f(x)\,dx - h\,f(m_k) \in \frac{1}{2}D_k \int_{-h/2}^{h/2} y^2\,dy = \frac{h^3}{24}D_k$. Summing over $k = 0, \dots, M-1$ concludes the proof.
+\end{proof}
+
+In \path{verify/verify_zero_float.py}, $D_k$ is computed automatically by propagating exact second-order real Taylor jets \texttt{Jet2Arb}$(v, d_1, d_2) = (f, f', f'')$ over the real interval $[x_k, x_{k+1}]$ using wrapping-free natural powers and the exact chain rules for addition, multiplication, division ($q' = (a' - qb')/b$, $q'' = (a'' - 2q'b' - qb'')/b$), square roots ($s' = a'/(2s)$, $s'' = (a'' - 2(s')^2)/(2s)$), fractional powers, $\sin$, and $\cos$. Every denominator and radical argument is verified strictly positive on $[x_k, x_{k+1}]$, asserting finiteness of $D_k$ on every panel.
+
+\begin{table}[htbp]
+\centering
+\caption{Pure-real \texttt{flint.arb} midpoint enclosures ($M = 1024$, \texttt{Jet2Arb} remainder) of $D(s) = \Per((\partial K_2)\cap u_\theta^\perp) - \Per((\partial K_1)\cap u_\theta^\perp)$ for Theorem~\ref{thm:n3} at $13$ rational values of $s = \sin^2\theta \in [0, 1]$.}
+\label{tab:n3-samples}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$s$ & Certified $D(s)$ & $s$ & Certified $D(s)$ & $s$ & Certified $D(s)$ \\
+\midrule
+$0$    & $8.00829\times 10^{-4} \pm 10^{-9}$    & $1/5$  & $1.4408\times 10^{-4} \pm 6.5\times 10^{-10}$ & $7/10$ & $5.70\times 10^{-5} \pm 6.1\times 10^{-8}$ \\
+$1/16$ & $4.7405\times 10^{-5} \pm 4.9\times 10^{-12}$ & $3/10$ & $1.4844\times 10^{-4} \pm 4.3\times 10^{-9}$  & $4/5$  & $3.9\times 10^{-5} \pm 3.3\times 10^{-7}$ \\
+$2/25$ & $5.1017\times 10^{-6} \pm 5.0\times 10^{-11}$  & $2/5$  & $1.2590\times 10^{-4} \pm 9.1\times 10^{-9}$  & $9/10$ & $2.4\times 10^{-5} \pm 5.1\times 10^{-7}$ \\
+$1/10$ & $1.4815\times 10^{-5} \pm 5.0\times 10^{-11}$ & $1/2$  & $1.008\times 10^{-4} \pm 3.0\times 10^{-8}$   & $1$    & $1.3\times 10^{-5} \pm 4.0\times 10^{-7}$ \\
+$3/5$  & $7.75\times 10^{-5} \pm 6.8\times 10^{-8}$     & \multicolumn{4}{l}{Global cover: $699$ subint., min width $1/16384$, $\inf D > 3.35\times 10^{-9}$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete pure-real monotone left Riemann-sum certificate summary for all $94$ finite dimensions $6 \le n \le 99$ in Theorem~\ref{thm:cyl-ball}. Columns list dimension $n$, adaptive $t$-subinterval count $S$, maximum Riemann panel count $M \in \{128, 512, 2048\}$, and truncated 6-decimal certified lower bound on $\Vrat(C_{n, h_n}, B_2^n)$ (for $n = 60$ and $n = 95$, the adaptive cover stops at certified bounds strictly above $1$, namely $1 + 1.06\times 10^{-8}$ and $1 + 4.56\times 10^{-7}$).}
+\label{tab:all94}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rrrr|rrrr|rrrr|rrrr@{}}
+\toprule
+$n$ & $S$ & $M$ & $\Vrat$ LB & $n$ & $S$ & $M$ & $\Vrat$ LB & $n$ & $S$ & $M$ & $\Vrat$ LB & $n$ & $S$ & $M$ & $\Vrat$ LB \\
+\midrule
+6 & 134 & 2048 & 1.000003 & 30 & 39 & 512 & 1.000237 & 54 & 38 & 128 & 1.000013 & 78 & 45 & 128 & 1.000093 \\
+7 & 66 & 2048 & 1.000009 & 31 & 39 & 128 & 1.000030 & 55 & 38 & 512 & 1.000015 & 79 & 45 & 128 & 1.000080 \\
+8 & 71 & 2048 & 1.000005 & 32 & 39 & 128 & 1.000096 & 56 & 38 & 512 & 1.000004 & 80 & 45 & 128 & 1.000067 \\
+9 & 50 & 512 & 1.000177 & 33 & 39 & 128 & 1.000163 & 57 & 39 & 512 & 1.000008 & 81 & 44 & 2048 & 1.000054 \\
+10 & 66 & 2048 & 1.000022 & 34 & 39 & 128 & 1.000233 & 58 & 40 & 512 & 1.000001 & 82 & 44 & 2048 & 1.000040 \\
+11 & 48 & 512 & 1.000231 & 35 & 39 & 128 & 1.000263 & 59 & 40 & 2048 & 1.000018 & 83 & 44 & 2048 & 1.000027 \\
+12 & 43 & 512 & 1.000091 & 36 & 39 & 128 & 1.000260 & 60 & 40 & 512 & $>1$ & 84 & 44 & 512 & 1.000014 \\
+13 & 64 & 2048 & 1.000014 & 37 & 39 & 128 & 1.000254 & 61 & 40 & 512 & 1.000009 & 85 & 44 & 512 & 1.000001 \\
+14 & 46 & 512 & 1.000003 & 38 & 39 & 128 & 1.000247 & 62 & 40 & 512 & 1.000004 & 86 & 44 & 512 & 1.000091 \\
+15 & 43 & 128 & 1.000661 & 39 & 38 & 2048 & 1.000204 & 63 & 41 & 512 & 1.000007 & 87 & 44 & 512 & 1.000080 \\
+16 & 39 & 2048 & 1.000021 & 40 & 38 & 512 & 1.000208 & 64 & 41 & 2048 & 1.000005 & 88 & 44 & 512 & 1.000070 \\
+17 & 73 & 2048 & 1.000012 & 41 & 38 & 512 & 1.000218 & 65 & 42 & 128 & 1.000055 & 89 & 44 & 512 & 1.000059 \\
+18 & 61 & 2048 & 1.000020 & 42 & 38 & 512 & 1.000206 & 66 & 42 & 128 & 1.000038 & 90 & 44 & 512 & 1.000049 \\
+19 & 47 & 2048 & 1.000009 & 43 & 38 & 512 & 1.000193 & 67 & 42 & 128 & 1.000022 & 91 & 44 & 512 & 1.000039 \\
+20 & 41 & 128 & 1.000166 & 44 & 38 & 128 & 1.000147 & 68 & 42 & 128 & 1.000005 & 92 & 44 & 512 & 1.000028 \\
+21 & 38 & 2048 & 1.000173 & 45 & 38 & 128 & 1.000165 & 69 & 42 & 512 & 1.000044 & 93 & 44 & 512 & 1.000018 \\
+22 & 34 & 2048 & 1.000010 & 46 & 38 & 128 & 1.000150 & 70 & 42 & 512 & 1.000029 & 94 & 44 & 512 & 1.000008 \\
+23 & 178 & 2048 & 1.000007 & 47 & 38 & 128 & 1.000134 & 71 & 42 & 512 & 1.000015 & 95 & 44 & 2048 & $>1$ \\
+24 & 94 & 2048 & 1.000006 & 48 & 38 & 128 & 1.000118 & 72 & 42 & 512 & 1.000001 & 96 & 45 & 512 & 1.000023 \\
+25 & 39 & 512 & 1.000088 & 49 & 38 & 128 & 1.000101 & 73 & 43 & 512 & 1.000017 & 97 & 44 & 2048 & 1.000012 \\
+26 & 39 & 512 & 1.000133 & 50 & 38 & 128 & 1.000084 & 74 & 43 & 512 & 1.000002 & 98 & 44 & 512 & 1.000002 \\
+27 & 39 & 512 & 1.000169 & 51 & 38 & 128 & 1.000067 & 75 & 43 & 2048 & 1.000003 & 99 & 44 & 2048 & 1.000033 \\
+28 & 39 & 512 & 1.000198 & 52 & 38 & 128 & 1.000049 & 76 & 45 & 128 & 1.000120 & & & & \\
+29 & 39 & 512 & 1.000220 & 53 & 38 & 128 & 1.000031 & 77 & 45 & 128 & 1.000106 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{thebibliography}{10}
 
 \bibitem{Ball1988}
@@ -687,7 +800,7 @@ K.\ Ball, \emph{Some remarks on the geometry of convex sets}, in Geometric Aspec
 J.\ Bourgain, \emph{On the Busemann-Petty problem for perturbations of the ball}, Geom.\ Funct.\ Anal.\ 1 (1991), 1-13.
 
 \bibitem{BL2022}
-S.\ Brazitikos and D.\ Liakopoulos, \emph{The Busemann-Petty problem for the surface area}, Trans.\ Amer.\ Math.\ Soc.\ 375 (2022), 7761-7790.
+S.\ Brazitikos and D.\ Liakopoulos, \emph{On a version of the slicing problem for the surface area of convex bodies}, Trans.\ Amer.\ Math.\ Soc.\ 375 (2022), 5561-5586.
 
 \bibitem{BP1956}
 H.\ Busemann and C.\ M.\ Petty, \emph{Problems on convex bodies}, Math.\ Scand.\ 4 (1956), 88-94.
@@ -715,6 +828,9 @@ H.\ K\"onig and A.\ Koldobsky, \emph{On the maximal perimeter of sections of the
 
 \bibitem{LarmanRogers1975}
 D.\ G.\ Larman and C.\ A.\ Rogers, \emph{The existence of a centrally symmetric convex body with central sections that are unexpectedly small}, Mathematika 22 (1975), 164-175.
+
+\bibitem{Lutwak1988}
+E.\ Lutwak, \emph{Intersection bodies and dual mixed volumes}, Adv.\ Math.\ 71 (1988), 232-261.
 
 \bibitem{Papadimitrakis1992}
 M.\ Papadimitrakis, \emph{On the Busemann-Petty problem about convex, centrally symmetric bodies in $\R^n$}, Mathematika 39 (1992), 258-266.
